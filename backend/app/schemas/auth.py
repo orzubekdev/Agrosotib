@@ -1,0 +1,119 @@
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, EmailStr, Field, model_validator
+
+from app.models.enums import BusinessType, Language, UserRole
+from app.schemas.base import ORMBase
+
+SELECTABLE_ROLES = (UserRole.FARMER, UserRole.BUYER, UserRole.DRIVER)
+
+
+class SendOtpRequest(BaseModel):
+    phone: str = Field(..., examples=["+998901234567"])
+
+
+class VerifyOtpRequest(BaseModel):
+    phone: str = Field(..., examples=["+998901234567"])
+    code: str = Field(..., min_length=6, max_length=6, examples=["483921"])
+
+
+class UserSummary(BaseModel):
+    id: uuid.UUID
+    phone: str
+    role: UserRole | None
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    user: UserSummary
+    is_new_user: bool | None = None
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str
+
+
+class LogoutAllResponse(BaseModel):
+    success: bool = True
+    message: str
+    revoked_count: int
+
+
+class MeResponse(ORMBase):
+    id: uuid.UUID
+    phone: str
+    full_name: str | None
+    role: UserRole | None
+    is_verified: bool
+    is_active: bool
+    email: str | None
+    is_email_verified: bool
+    preferred_language: Language
+    created_at: datetime
+
+
+class SelectRoleRequest(BaseModel):
+    role: UserRole
+    full_name: str | None = Field(None, max_length=255)
+
+    # FARMER
+    business_name: str | None = Field(None, max_length=255)
+    # BUYER
+    company_name: str | None = Field(None, max_length=255)
+    business_type: BusinessType | None = None
+    # DRIVER
+    license_number: str | None = Field(None, max_length=50)
+
+    @model_validator(mode="after")
+    def role_must_be_selectable_and_profile_complete(self) -> "SelectRoleRequest":
+        if self.role not in SELECTABLE_ROLES:
+            raise ValueError("role must be one of FARMER, BUYER, DRIVER")
+        if self.role is UserRole.FARMER and not self.business_name:
+            raise ValueError("business_name is required for role=FARMER")
+        if self.role is UserRole.BUYER and not (self.company_name and self.business_type):
+            raise ValueError("company_name and business_type are required for role=BUYER")
+        return self
+
+
+class RolesResponse(BaseModel):
+    roles: list[UserRole] = list(SELECTABLE_ROLES)
+
+
+class SessionRead(ORMBase):
+    """One active refresh-token row (Phase 14 spec §76-77) — `token_hash`
+    is deliberately never included."""
+
+    id: uuid.UUID
+    device_info: str | None
+    ip_address: str | None
+    created_at: datetime
+    expires_at: datetime
+
+
+class PhoneChangeRequest(BaseModel):
+    new_phone: str = Field(..., examples=["+998901234567"])
+
+
+class PhoneChangeConfirm(BaseModel):
+    new_phone: str = Field(..., examples=["+998901234567"])
+    code: str = Field(..., min_length=6, max_length=6)
+
+
+class LanguageUpdate(BaseModel):
+    preferred_language: Language
+
+
+class EmailVerifyRequest(BaseModel):
+    email: EmailStr
+
+
+class EmailVerifyConfirm(BaseModel):
+    token: str

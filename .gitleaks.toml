@@ -1,0 +1,25 @@
+# Secret-scanning config (Phase 20 spec §6) for gitleaks
+# (https://github.com/gitleaks/gitleaks) — run locally with `gitleaks
+# detect --source . --config .gitleaks.toml` or via the `security-scan`
+# job in .github/workflows/ci.yml. Extends gitleaks' own default rule set
+# (AWS keys, generic API keys/tokens, private key blocks, etc.) rather than
+# replacing it — the additions below are this project's own env-var names,
+# so a `.env` file that somehow escaped .gitignore is still caught even if
+# its value doesn't happen to match a generic high-entropy pattern.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "agrosotib-env-secret-assignment"
+description = "A committed line that looks like one of this project's own secret env vars being assigned a real value"
+regex = '''(?i)(JWT_SECRET_KEY|PAYMENT_WEBHOOK_SECRET|DATABASE_URL|REDIS_URL|STORAGE_KEY|S3_SECRET_KEY|MAP_API_KEY|EMAIL_SECRET)\s*=\s*['\"]?[A-Za-z0-9+/_=\-]{8,}['\"]?'''
+path = '''\.env$'''
+
+[allowlist]
+paths = [
+  '''\.env\.example$''',
+  '''node_modules''',
+  '''\.venv''',
+  '''__pycache__''',
+]

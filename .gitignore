@@ -1,0 +1,46 @@
+# Env / secrets (Phase 20 spec §5-6) — matches at any depth (backend/.env,
+# admin/.env, frontend/.env, infra/.env all included); *.env.example files
+# are exempt (no `.example` suffix match) since they hold no real values.
+.env
+*.env.local
+*.pem
+*.key
+!infra/nginx/*.example
+.secrets/
+credentials.json
+*.sqlite3
+
+# Backend (Python)
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+backend/media/
+
+# Frontend / Admin (Node/Next.js)
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Mobile (Flutter)
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/.packages
+mobile/ios/Pods/
+mobile/android/.gradle/
+
+# Editors / OS
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db

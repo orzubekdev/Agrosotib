@@ -1,0 +1,227 @@
+name: CI/CD
+
+# Phase 20 spec §10 — Push -> Lint -> Unit Tests -> Integration Tests ->
+# Security Scan -> Build -> Deploy Staging -> Smoke Test -> Production
+# Approval -> Deploy Production.
+#
+# Authored as real, runnable configuration — but this sandbox has no GitHub
+# remote/Actions runner attached to this repo, so it has never actually
+# executed here (see docs/DEPLOYMENT.md's honest verification-status
+# section). Once this repo has a GitHub remote, pushing this file to
+# `.github/workflows/` is what turns it on; nothing else is needed.
+#
+# `deploy-staging`/`deploy-production` are left as placeholder steps (an
+# `echo` + TODO) rather than wired to a specific host/registry — this
+# project has no chosen hosting target yet (spec §58/§134 leave "managed
+# Postgres" and "production domain" open). Fill in the real deploy command
+# (an SSH+docker-compose pull/up, a `kubectl apply`, a PaaS CLI push,
+# etc.) once that choice is made; everything upstream of it (lint through
+# smoke-test) doesn't change either way.
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+
+jobs:
+  lint:
+    name: Lint (backend + frontend + admin)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements-dev.txt
+
+      - name: ruff
+        working-directory: backend
+        run: python -m ruff check app/ tests/
+
+      - name: black --check
+        working-directory: backend
+        run: python -m black --check app/ tests/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Frontend lint
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+
+      - name: Admin lint
+        working-directory: admin
+        run: |
+          npm ci
+          npm run lint
+
+  unit-tests:
+    name: Unit tests (pure, no DB/Redis)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements-dev.txt
+      - name: Run pure test suites
+        working-directory: backend
+        run: python -m pytest tests/ -q -k "pure"
+
+  integration-tests:
+    name: Integration tests (DB + Redis required)
+    runs-on: ubuntu-latest
+    needs: lint
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: agrosotib
+          POSTGRES_PASSWORD: agrosotib
+          POSTGRES_DB: agrosotib_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://agrosotib:agrosotib@localhost:5432/agrosotib_test
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements-dev.txt
+      - name: Apply migrations
+        working-directory: backend
+        run: python -m alembic upgrade head
+      - name: Run full test suite
+        working-directory: backend
+        run: python -m pytest tests/ -q
+
+  security-scan:
+    name: Security scan (secrets + dependencies)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: gitleaks (secret scanning — spec §6)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          config-path: .gitleaks.toml
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: pip-audit (Python dependency CVE scan — spec §147)
+        working-directory: backend
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: npm audit (frontend)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+        continue-on-error: true # advisory — doesn't block the pipeline on its own
+
+      - name: npm audit (admin)
+        working-directory: admin
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+  build:
+    name: Build production images
+    runs-on: ubuntu-latest
+    needs: [unit-tests, integration-tests, security-scan]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend production image
+        run: docker build -f backend/Dockerfile.prod -t agrosotib-backend:${{ github.sha }} backend/
+
+  deploy-staging:
+    name: Deploy to staging
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/develop'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy (fill in once a hosting target is chosen)
+        run: |
+          echo "TODO: push agrosotib-backend:${{ github.sha }} to the staging host/registry"
+          echo "TODO: run 'alembic upgrade head' against the staging database"
+
+  smoke-test:
+    name: Smoke test staging
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    steps:
+      - name: Hit staging health/readiness endpoints
+        run: |
+          echo "TODO: curl \$STAGING_URL/health and /ready, assert 200"
+          echo "TODO: run the smoke-test checklist (docs/DEPLOYMENT.md #smoke-test)"
+
+  deploy-production:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    needs: smoke-test
+    if: github.ref == 'refs/heads/main'
+    # A GitHub "environment" with required reviewers configured in repo
+    # settings is what actually implements spec §10's "Production
+    # Approval" gate — this job simply targets that environment; the
+    # approval prompt itself is a platform feature, not workflow YAML.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy (fill in once a hosting target is chosen)
+        run: |
+          echo "TODO: push agrosotib-backend:${{ github.sha }} to the production host/registry"
+          echo "TODO: run 'alembic upgrade head' against the production database"
+          echo "TODO: run the post-deploy smoke test against the production URL"

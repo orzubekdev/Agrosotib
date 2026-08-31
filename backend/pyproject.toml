@@ -1,0 +1,38 @@
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# UP042: `class X(str, Enum)` is kept deliberately (not StrEnum) for broad
+#   JSON/Pydantic serialization compatibility across the codebase.
+# B008: `Depends(...)`/`Query(...)` as a default argument is FastAPI's own,
+#   required dependency-injection idiom, not the mutable-default footgun
+#   this rule normally guards against.
+# UP046: PEP 695 `class Foo[T]` generic syntax is equivalent to the
+#   TypeVar+Generic[T] style used in app/repositories/base.py — not adopted
+#   solely to avoid an unrelated diff.
+ignore = ["UP042", "B008", "UP046"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "scripts", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# Model relationships intentionally reference sibling classes as forward-ref
+# strings (Mapped["User"]) without importing them, to avoid circular imports
+# across app/models/*.py — SQLAlchemy resolves these via its own mapper
+# registry at configure_mappers() time, not by Python name lookup.
+"app/models/*.py" = ["F821"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

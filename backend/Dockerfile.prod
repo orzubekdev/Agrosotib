@@ -1,0 +1,44 @@
+FROM python:3.12-slim AS builder
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+# Production-only dependencies — no pytest/ruff/black/mypy/fakeredis in the
+# image that actually serves traffic (Phase 20 spec §146's "minimal image").
+RUN pip install --no-cache-dir --user -r requirements.txt
+
+
+FROM python:3.12-slim AS runtime
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH=/home/appuser/.local/bin:$PATH
+
+# libpq5 (the runtime lib psycopg needs) without libpq-dev/gcc — those were
+# only needed to *build* the psycopg wheel above, not to run it.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd --create-home --uid 1000 appuser
+USER appuser
+
+COPY --from=builder --chown=appuser:appuser /root/.local /home/appuser/.local
+COPY --chown=appuser:appuser . .
+
+EXPOSE 8000
+
+# --workers is uvicorn's own multi-process mode (no gunicorn dependency
+# needed just for this); tune WEB_CONCURRENCY to the host's CPU count at
+# deploy time (docs/DEPLOYMENT.md) — this default is a safe, conservative
+# starting point, not a capacity claim.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_CONCURRENCY:-2}"]
