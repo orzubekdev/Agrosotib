@@ -7,6 +7,19 @@ repository**. That constraint shapes every verdict below — not as an
 excuse, but as the single fact a reader needs to correctly interpret
 everything else in this document.
 
+**A finding from writing this document**: running the full pure-logic
+suite as one command (`pytest tests/ -k pure`) for the first time in this
+project's history — every prior phase ran only its own new test file plus
+a hand-picked short list of others — surfaced two stale tests
+(`test_admin_permissions_pure.py`, `test_phase15_pure.py`) pinning exact
+enum/permission-set membership that Phase 19 had legitimately, additively
+extended (a 4th SUPER_ADMIN-only permission, a `CART_CREATED` analytics
+event). Both were updated to assert the current, correct state rather
+than reverted. No code defect — the shipped behavior was right, the test
+assertions were stale — but it is the exact kind of gap only a real,
+full-suite CI run catches, and this project's CI has never once
+executed. All 148 pure tests pass as of this fix.
+
 ## Final Launch Checklist (spec §190)
 
 - [x] HTTPS — config ready (`infra/nginx/nginx.prod.conf`), not deployed

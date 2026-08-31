@@ -214,8 +214,13 @@ def test_analytics_event_type_has_all_spec_events():
         "REFUND_CREATED",
         "REFUND_COMPLETED",
     }
-    assert {e.value for e in AnalyticsEventType} == expected
-    assert len(expected) == 25  # spec §2's literal event count
+    assert len(expected) == 25  # spec §2's literal event count, as of Phase 15
+    # Phase 19 added CART_CREATED (product-funnel's missing CART stage,
+    # spec §49) — additive, same convention as every other enum widening
+    # in this project; the Phase 15 baseline stays a subset, not equal.
+    actual = {e.value for e in AnalyticsEventType}
+    assert expected <= actual
+    assert actual - expected == {"CART_CREATED"}
 
 
 def test_alert_operator_and_severity_enums():
@@ -229,4 +234,5 @@ def test_report_frequency_enum():
 
 def test_analytics_actor_and_entity_type_enums_nonempty():
     assert len(list(AnalyticsActorType)) == 5
-    assert len(list(AnalyticsEntityType)) == 9
+    # 9 as of Phase 15 + CART (Phase 19, spec §49's funnel CART stage).
+    assert len(list(AnalyticsEntityType)) == 10

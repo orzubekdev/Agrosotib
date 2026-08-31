@@ -22,9 +22,17 @@ def test_super_admin_has_every_permission():
     assert ROLE_DEFAULT_PERMISSIONS[AdminRoleName.SUPER_ADMIN] == set(PERMISSIONS.keys())
 
 
-def test_admin_lacks_only_the_three_operator_powers():
+def test_admin_lacks_only_the_reserved_super_admin_powers():
+    # Phase 19 added experiments.manage as a fourth SUPER_ADMIN-only power
+    # (spec §36: platform-level A/B config), alongside the original three
+    # "operate the operators / the platform itself" powers from Phase 11.
     admin = ROLE_DEFAULT_PERMISSIONS[AdminRoleName.ADMIN]
-    reserved = {"admin_users.manage", "settings.manage", "feature_flags.manage"}
+    reserved = {
+        "admin_users.manage",
+        "settings.manage",
+        "feature_flags.manage",
+        "experiments.manage",
+    }
     assert admin == set(PERMISSIONS.keys()) - reserved
 
 
