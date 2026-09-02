@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Agrosotib, phase by phase. Format loosely follows
+All notable changes to Optom.uz (formerly Agrosotib), phase by phase. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); versioning follows
 [Semantic Versioning](https://semver.org/) (spec §131).
 

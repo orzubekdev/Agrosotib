@@ -46,7 +46,7 @@ if settings.environment == "production":
             f"{', '.join(_still_default)}. Set real values via environment variables."
         )
 
-app = FastAPI(title="Agrosotib API", version="0.1.0")
+app = FastAPI(title="Optom.uz API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,

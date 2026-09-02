@@ -8,7 +8,7 @@ import { clearTokens } from "@/lib/auth";
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/users", label: "Users" },
-  { href: "/farmers", label: "Farmers" },
+  { href: "/farmers", label: "Sellers" },
   { href: "/drivers", label: "Drivers" },
   { href: "/products", label: "Products" },
   { href: "/categories", label: "Categories" },
@@ -40,8 +40,8 @@ export function Sidebar() {
   return (
     <aside className="flex h-screen w-56 shrink-0 flex-col border-r bg-white">
       <div className="border-b px-4 py-4">
-        <span className="text-lg font-bold text-green-800">
-          Agrosotib Admin
+        <span className="text-lg font-bold text-blue-800">
+          Optom.uz Admin
         </span>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
@@ -54,7 +54,7 @@ export function Sidebar() {
               href={item.href}
               className={`block rounded px-3 py-2 text-sm font-medium ${
                 active
-                  ? "bg-green-100 text-green-800"
+                  ? "bg-blue-100 text-blue-800"
                   : "text-neutral-600 hover:bg-neutral-100"
               }`}
             >

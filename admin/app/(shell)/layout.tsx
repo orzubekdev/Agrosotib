@@ -114,7 +114,7 @@ export default function ShellLayout({
                   </SearchGroup>
                 )}
                 {results.farmers.length > 0 && (
-                  <SearchGroup title="Fermerlar">
+                  <SearchGroup title="Sotuvchilar">
                     {results.farmers.map((f) => (
                       <SearchRow
                         key={f.id}

@@ -93,7 +93,7 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4">
       <div>
-        <h1 className="text-2xl font-bold">Agrosotib</h1>
+        <h1 className="text-2xl font-bold">Optom.uz</h1>
         <p className="text-neutral-500">Telefon raqamingiz orqali kiring</p>
       </div>
 
@@ -115,7 +115,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded bg-green-700 px-4 py-2 font-medium text-white disabled:opacity-50"
+            className="rounded bg-blue-700 px-4 py-2 font-medium text-white disabled:opacity-50"
           >
             {busy ? "Yuborilmoqda..." : "OTP olish"}
           </button>
@@ -138,7 +138,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded bg-green-700 px-4 py-2 font-medium text-white disabled:opacity-50"
+            className="rounded bg-blue-700 px-4 py-2 font-medium text-white disabled:opacity-50"
           >
             {busy ? "Tekshirilmoqda..." : "Tasdiqlash"}
           </button>
@@ -155,16 +155,16 @@ export default function LoginPage() {
                 key={r}
                 onClick={() => setRole(r)}
                 className={`flex-1 rounded border px-3 py-2 text-sm font-medium ${
-                  role === r ? "border-green-700 bg-green-50 text-green-800" : "border-neutral-300"
+                  role === r ? "border-blue-700 bg-blue-50 text-blue-800" : "border-neutral-300"
                 }`}
               >
-                {r === "FARMER" ? "Fermer" : r === "BUYER" ? "Xaridor" : "Haydovchi"}
+                {r === "FARMER" ? "Sotuvchi" : r === "BUYER" ? "Xaridor" : "Haydovchi"}
               </button>
             ))}
           </div>
           {(role === "FARMER" || role === "BUYER") && (
             <label className="text-sm font-medium">
-              {role === "FARMER" ? "Xo'jalik nomi" : "Kompaniya nomi"}
+              {role === "FARMER" ? "Biznes nomi" : "Kompaniya nomi"}
               <input
                 className="mt-1 w-full rounded border px-3 py-2"
                 value={businessName}
@@ -193,7 +193,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded bg-green-700 px-4 py-2 font-medium text-white disabled:opacity-50"
+            className="rounded bg-blue-700 px-4 py-2 font-medium text-white disabled:opacity-50"
           >
             {busy ? "Saqlanmoqda..." : "Davom etish"}
           </button>

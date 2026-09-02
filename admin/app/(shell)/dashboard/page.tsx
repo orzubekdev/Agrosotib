@@ -28,7 +28,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Jami foydalanuvchilar" value={data.total_users} />
-        <StatCard label="Fermerlar" value={data.total_farmers} />
+        <StatCard label="Sotuvchilar" value={data.total_farmers} />
         <StatCard label="Xaridorlar" value={data.total_buyers} />
         <StatCard label="Haydovchilar" value={data.total_drivers} />
       </div>

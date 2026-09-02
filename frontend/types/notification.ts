@@ -86,7 +86,7 @@ export const NOTIFICATION_TYPE_LABELS: Partial<
   ORDER_READY: "Buyurtma tayyor",
   ORDER_COMPLETED: "Buyurtma yakunlandi",
   NEW_ORDER: "Yangi buyurtma",
-  FARMER_ACCEPTED: "Fermer qabul qildi",
+  FARMER_ACCEPTED: "Sotuvchi qabul qildi",
   DRIVER_SEARCHING: "Haydovchi qidirilmoqda",
   DRIVER_ASSIGNED: "Haydovchi tayinlandi",
   DRIVER_ARRIVED: "Haydovchi yetib keldi",

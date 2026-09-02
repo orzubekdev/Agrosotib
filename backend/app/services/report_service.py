@@ -302,7 +302,7 @@ class ReportService:
         buf = io.BytesIO()
         doc = SimpleDocTemplate(buf, pagesize=A4)
         styles = getSampleStyleSheet()
-        elements = [Paragraph("Agrosotib", styles["Title"]), Paragraph(title, styles["Heading2"])]
+        elements = [Paragraph("Optom.uz", styles["Title"]), Paragraph(title, styles["Heading2"])]
         if date_from and date_to:
             elements.append(
                 Paragraph(f"{date_from.isoformat()} — {date_to.isoformat()}", styles["Normal"])
