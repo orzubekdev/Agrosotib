@@ -3,6 +3,19 @@
 is new this phase, closing the gap the old docstring flagged ("reading is a
 later phase")."""
 
+# Deferred annotation evaluation (PEP 563) — `list_for_user`'s return type
+# below is `Page[Notification]`: Page is a Pydantic generic and Notification
+# is a raw SQLAlchemy ORM class, and under this project's pinned Pydantic
+# version, evaluating that subscript *at all* (which a bare annotation
+# normally does, eagerly, the moment this module is imported) triggers full
+# pydantic-core schema generation for Notification and crashes with
+# PydanticSchemaGenerationError — even though this annotation is never
+# used as a response_model/validated value (the actual ORM->schema
+# conversion happens in the router via NotificationRead.model_validate()).
+# This import keeps every annotation in this file an unevaluated string
+# instead, which is all a return-type-only annotation ever needed to be.
+from __future__ import annotations
+
 import uuid
 from datetime import UTC, datetime
 

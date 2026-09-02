@@ -44,8 +44,8 @@ export default function DriverLayout({
     <div className="min-h-screen bg-neutral-50">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <span className="font-bold text-green-800">
-            Agrosotib · Haydovchi
+          <span className="font-bold text-blue-800">
+            Optom.uz · Haydovchi
           </span>
           <nav className="flex flex-wrap gap-1">
             {NAV.map((item) => (
@@ -54,7 +54,7 @@ export default function DriverLayout({
                 href={item.href}
                 className={`rounded px-3 py-1.5 text-sm font-medium ${
                   pathname === item.href
-                    ? "bg-green-100 text-green-800"
+                    ? "bg-blue-100 text-blue-800"
                     : "text-neutral-600 hover:bg-neutral-100"
                 }`}
               >

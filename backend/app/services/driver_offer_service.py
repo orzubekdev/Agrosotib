@@ -7,6 +7,14 @@ which two concurrent requests could both see as still SENT before either has
 committed.
 """
 
+# Deferred annotation evaluation (PEP 563) — see notification_service.py's
+# module docstring for why this is needed: one method below returns
+# `Page[DriverOffer]` (a Pydantic generic subscripted with a raw
+# SQLAlchemy ORM class), and evaluating that annotation eagerly crashes
+# under this project's pinned Pydantic version even though it's never used
+# as a response_model.
+from __future__ import annotations
+
 import uuid
 from datetime import UTC, datetime, timedelta
 

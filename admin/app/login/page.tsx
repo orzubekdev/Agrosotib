@@ -42,8 +42,8 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
       <div className="w-full max-w-sm rounded-lg border bg-white p-6 shadow-sm">
-        <h1 className="mb-1 text-xl font-bold text-green-800">
-          Agrosotib Admin
+        <h1 className="mb-1 text-xl font-bold text-blue-800">
+          Optom.uz Admin
         </h1>
         <p className="mb-6 text-sm text-neutral-500">
           Boshqaruv paneliga kirish
@@ -64,7 +64,7 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1 w-full rounded border px-3 py-2"
-              placeholder="admin@agrosotib.uz"
+              placeholder="admin@optom.uz"
             />
           </label>
           <label className="text-sm font-medium">
@@ -80,7 +80,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-2 rounded bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50"
+            className="mt-2 rounded bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
           >
             {busy ? "Kirilmoqda..." : "Kirish"}
           </button>

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const AgrosotibApp());
+  runApp(const OptomApp());
 }
 
-class AgrosotibApp extends StatelessWidget {
-  const AgrosotibApp({super.key});
+class OptomApp extends StatelessWidget {
+  const OptomApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Agrosotib',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
+      title: 'Optom.uz',
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
       home: const _PlaceholderHome(),
     );
   }
@@ -27,7 +27,7 @@ class _PlaceholderHome extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Agrosotib', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+            Text('Optom.uz', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
             SizedBox(height: 8),
             Text('Loyiha Phase 1 — Project setup bosqichida.'),
           ],

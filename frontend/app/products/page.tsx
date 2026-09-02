@@ -115,8 +115,8 @@ export default function ProductsPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
-        <Link href="/" className="text-lg font-bold text-green-800">
-          Agrosotib
+        <Link href="/" className="text-lg font-bold text-blue-800">
+          Optom.uz
         </Link>
         {loggedIn ? (
           <Link
