@@ -31,7 +31,7 @@ class BuyerProfile(UUIDMixin, TimestampMixin, Base):
         index=True,
     )
     # Phase 19 spec §13-14 — business verification, same 3-state shape as
-    # FarmerProfile.verification_status. Defaults to PENDING on new rows;
+    # SellerProfile.verification_status. Defaults to PENDING on new rows;
     # backfilled to APPROVED for pre-Phase-19 buyers in the migration so no
     # existing buyer is silently locked out of anything that later starts
     # gating on this (nothing gates on it yet — see docs/business-logic.md

@@ -11,12 +11,12 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.dependencies import (
     get_current_driver_profile,
-    require_approved_farmer,
+    require_approved_seller,
     require_permission,
 )
 from app.models.driver import DriverProfile
 from app.models.enums import LedgerTransactionType
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.user import User
 from app.repositories.ledger_repository import FinancialTransactionRepository
 from app.schemas.ledger import FinancialTransactionRead
@@ -40,7 +40,7 @@ def list_farmer_transactions(
     date_to: datetime | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    farmer: FarmerProfile = Depends(require_approved_farmer),
+    farmer: SellerProfile = Depends(require_approved_seller),
     db: Session = Depends(get_db),
 ) -> Page[FinancialTransactionRead]:
     items, total = FinancialTransactionRepository(db).list_for_account_paginated(

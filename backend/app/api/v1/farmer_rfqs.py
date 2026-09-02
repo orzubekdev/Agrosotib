@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_farmer_profile
-from app.models.farmer import FarmerProfile
+from app.core.dependencies import get_current_seller_profile
+from app.models.farmer import SellerProfile
 from app.schemas.pagination import Page
 from app.schemas.rfq import QuoteCreate, QuoteRead, RfqRead, to_quote_read, to_rfq_read
 from app.services.rfq_service import RfqService
@@ -24,7 +24,7 @@ def get_rfq_service(db: Session = Depends(get_db)) -> RfqService:
 def list_open_rfqs(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: RfqService = Depends(get_rfq_service),
 ) -> Page[RfqRead]:
     items, total = service.list_open_for_farmer(farmer, page=page, page_size=page_size)
@@ -45,7 +45,7 @@ def list_open_rfqs(
 def create_quote(
     rfq_id: uuid.UUID,
     payload: QuoteCreate,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: RfqService = Depends(get_rfq_service),
 ) -> QuoteRead:
     return to_quote_read(service.create_quote(farmer, rfq_id, payload))

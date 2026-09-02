@@ -53,7 +53,7 @@ def _title_for(event_type: str) -> str:
     for prefix, title in _TITLE_BY_EVENT_PREFIX.items():
         if event_type.startswith(prefix):
             return title
-    return "Agrosotib update"
+    return "Optom.uz update"
 
 
 def _resolve_recipients(db: Session, event: OutboxEvent) -> list:

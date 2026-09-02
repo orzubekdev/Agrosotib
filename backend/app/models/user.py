@@ -40,7 +40,7 @@ class User(UUIDMixin, TimestampMixin, Base):
         Enum(Language, name="language"), nullable=False, default=Language.UZ
     )
 
-    farmer_profile: Mapped["FarmerProfile | None"] = relationship(
+    seller_profile: Mapped["SellerProfile | None"] = relationship(
         back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
     buyer_profile: Mapped["BuyerProfile | None"] = relationship(

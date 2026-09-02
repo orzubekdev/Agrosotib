@@ -101,7 +101,16 @@ export default function ProductsPage() {
           <tbody>
             {items.map((p) => (
               <tr key={p.id} className="border-b last:border-0 align-top">
-                <td className="px-4 py-2 font-medium">{p.name}</td>
+                <td className="px-4 py-2 font-medium">
+                  {p.name}
+                  {p.attributes && Object.keys(p.attributes).length > 0 && (
+                    <p className="mt-0.5 text-xs font-normal text-neutral-400">
+                      {Object.entries(p.attributes)
+                        .map(([key, value]) => `${key}: ${value}`)
+                        .join(", ")}
+                    </p>
+                  )}
+                </td>
                 <td className="px-4 py-2">{p.farmer_business_name}</td>
                 <td className="px-4 py-2">{p.price.toLocaleString()} so'm</td>
                 <td className="px-4 py-2">

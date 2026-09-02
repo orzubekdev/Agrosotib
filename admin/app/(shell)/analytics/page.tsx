@@ -47,7 +47,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "sales", label: "Savdo" },
   { key: "users", label: "Foydalanuvchilar" },
   { key: "drivers", label: "Haydovchilar" },
-  { key: "farmers", label: "Fermerlar" },
+  { key: "farmers", label: "Sotuvchilar" },
   { key: "products", label: "Mahsulotlar" },
   { key: "logistics", label: "Logistika" },
   { key: "regions", label: "Hududlar" },
@@ -314,7 +314,7 @@ export default function AnalyticsPage() {
                 <th className="px-4 py-2">GMV</th>
                 <th className="px-4 py-2">Daromad</th>
                 <th className="px-4 py-2">Yetkazishlar</th>
-                <th className="px-4 py-2">Fermerlar</th>
+                <th className="px-4 py-2">Sotuvchilar</th>
                 <th className="px-4 py-2">Haydovchilar</th>
               </tr>
             </thead>

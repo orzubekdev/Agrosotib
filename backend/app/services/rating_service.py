@@ -92,9 +92,9 @@ class RatingService:
     def _recompute_target_rating(self, target: str, to_user_id: uuid.UUID) -> None:
         average = self.ratings.average_for_user(to_user_id)
         if target == "FARMER":
-            from app.repositories.farmer_repository import FarmerProfileRepository
+            from app.repositories.farmer_repository import SellerProfileRepository
 
-            farmer = FarmerProfileRepository(self.db).get_by_user_id(to_user_id)
+            farmer = SellerProfileRepository(self.db).get_by_user_id(to_user_id)
             if farmer is not None:
                 farmer.rating = average
         else:

@@ -47,7 +47,7 @@ def verify_code(secret_b32: str, code: str, *, at: float | None = None) -> bool:
     )
 
 
-def provisioning_uri(secret_b32: str, *, account: str, issuer: str = "Agrosotib Admin") -> str:
+def provisioning_uri(secret_b32: str, *, account: str, issuer: str = "Optom.uz Admin") -> str:
     label = quote(f"{issuer}:{account}")
     return (
         f"otpauth://totp/{label}?secret={secret_b32}"

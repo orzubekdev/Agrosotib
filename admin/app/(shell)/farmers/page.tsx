@@ -77,7 +77,7 @@ export default function FarmersPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">Fermerlar</h1>
+      <h1 className="text-xl font-bold">Sotuvchilar</h1>
 
       <div className="flex flex-wrap gap-2">
         <select

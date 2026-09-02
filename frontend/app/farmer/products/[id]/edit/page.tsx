@@ -6,6 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import { STATUS_LABELS } from "@/types/product";
 import type { FarmerProduct, ProductStatus } from "@/types/product";
 import { ApiError, apiFetch } from "@/lib/api";
+import {
+  type AttributeRow,
+  ProductAttributesEditor,
+  attributesToRows,
+  rowsToAttributes,
+} from "@/components/ProductAttributesEditor";
 
 export default function EditProductPage() {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +24,7 @@ export default function EditProductPage() {
   const [price, setPrice] = useState("");
   const [availableQuantity, setAvailableQuantity] = useState("");
   const [minimumOrderQuantity, setMinimumOrderQuantity] = useState("");
+  const [attributeRows, setAttributeRows] = useState<AttributeRow[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -34,6 +41,7 @@ export default function EditProductPage() {
         setPrice(String(p.price));
         setAvailableQuantity(String(p.available_quantity));
         setMinimumOrderQuantity(String(p.minimum_order_quantity));
+        setAttributeRows(attributesToRows(p.attributes));
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : "Xatolik"))
       .finally(() => setLoading(false));
@@ -55,6 +63,7 @@ export default function EditProductPage() {
           price: Number(price),
           available_quantity: Number(availableQuantity),
           minimum_order_quantity: Number(minimumOrderQuantity),
+          attributes: rowsToAttributes(attributeRows),
         },
       });
       setProduct(updated);
@@ -220,6 +229,9 @@ export default function EditProductPage() {
             />
           </label>
         </div>
+
+        <ProductAttributesEditor rows={attributeRows} onChange={setAttributeRows} />
+
         <div className="flex gap-2">
           <button
             type="submit"

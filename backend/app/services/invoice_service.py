@@ -95,7 +95,7 @@ class InvoiceService:
         doc = SimpleDocTemplate(buf, pagesize=A4)
         styles = getSampleStyleSheet()
         elements = [
-            Paragraph("Agrosotib", styles["Title"]),
+            Paragraph("Optom.uz", styles["Title"]),
             Paragraph(f"Invoice {invoice.invoice_number}", styles["Heading2"]),
             Paragraph(f"Date: {invoice.issued_at.date().isoformat()}", styles["Normal"]),
             Spacer(1, 8),

@@ -8,12 +8,12 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.dependencies import get_current_farmer_profile
+from app.core.dependencies import get_current_seller_profile
 from app.core.exceptions import BulkImportJobNotFoundError
 from app.core.redis import get_redis
 from app.jobs.tasks import product_bulk_import_job
 from app.models.enums import ProductStatus
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.product import Product
 from app.models.product_price_history import ProductPriceHistory
 from app.repositories.inventory_transaction_repository import InventoryTransactionRepository
@@ -67,12 +67,12 @@ def get_inventory_transaction_repository(
     ),
     responses={
         400: {"description": "CATEGORY_NOT_FOUND or FARM_NOT_FOUND"},
-        403: {"description": "FARMER_SUSPENDED or you don't own the given farm"},
+        403: {"description": "SELLER_SUSPENDED or you don't own the given farm"},
     },
 )
 def create_product(
     payload: ProductCreate,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
 ) -> Product:
     return service.create(farmer, payload)
@@ -90,7 +90,7 @@ def list_my_products(
     sort: str = "newest",
     page: int = 1,
     page_size: int = 20,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
 ) -> Page[FarmerProductRead]:
     page_size = min(page_size, 100)
@@ -114,7 +114,7 @@ def list_my_products(
 )
 async def bulk_import_products(
     file: UploadFile = File(...),
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     import_service: ProductImportService = Depends(get_import_service),
 ) -> ProductBulkImportJobRead:
     content = await file.read()
@@ -131,7 +131,7 @@ async def bulk_import_products(
 def list_bulk_import_jobs(
     page: int = 1,
     page_size: int = 20,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     import_service: ProductImportService = Depends(get_import_service),
 ) -> Page[ProductBulkImportJobRead]:
     items, total = import_service.list_jobs(farmer, page=page, page_size=page_size)
@@ -151,7 +151,7 @@ def list_bulk_import_jobs(
 )
 def get_bulk_import_job(
     job_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     import_service: ProductImportService = Depends(get_import_service),
 ) -> ProductBulkImportJobRead:
     job = import_service.get_job(farmer, job_id)
@@ -168,7 +168,7 @@ def get_bulk_import_job(
 )
 def get_product(
     product_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
 ) -> Product:
     return service.get(farmer, product_id)
@@ -182,7 +182,7 @@ def get_product(
 )
 def get_price_history(
     product_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
     db: Session = Depends(get_db),
 ) -> list[ProductPriceHistoryRead]:
@@ -204,7 +204,7 @@ def get_price_history(
 )
 def get_inventory_history(
     product_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
     inventory: InventoryTransactionRepository = Depends(get_inventory_transaction_repository),
 ) -> list[InventoryTransactionRead]:
@@ -223,7 +223,7 @@ def get_inventory_history(
 def update_product(
     product_id: uuid.UUID,
     payload: ProductUpdate,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
 ) -> Product:
     return service.update(farmer, product_id, payload)
@@ -239,7 +239,7 @@ def update_product(
 def set_product_status(
     product_id: uuid.UUID,
     payload: ProductStatusUpdate,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
 ) -> Product:
     return service.set_status(farmer, product_id, payload)
@@ -254,7 +254,7 @@ def set_product_status(
 )
 def delete_product(
     product_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: ProductService = Depends(get_product_service),
 ) -> MessageResponse:
     hard_deleted = service.delete(farmer, product_id)
@@ -277,7 +277,7 @@ def delete_product(
 async def upload_product_image(
     product_id: uuid.UUID,
     file: UploadFile = File(...),
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     product_service: ProductService = Depends(get_product_service),
     image_service: ProductImageService = Depends(get_image_service),
 ):
@@ -298,7 +298,7 @@ async def upload_product_image(
 def set_primary_product_image(
     product_id: uuid.UUID,
     image_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     product_service: ProductService = Depends(get_product_service),
     image_service: ProductImageService = Depends(get_image_service),
 ):
@@ -318,7 +318,7 @@ def set_primary_product_image(
 def delete_product_image(
     product_id: uuid.UUID,
     image_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     product_service: ProductService = Depends(get_product_service),
     image_service: ProductImageService = Depends(get_image_service),
 ) -> MessageResponse:

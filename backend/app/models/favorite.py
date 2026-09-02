@@ -40,7 +40,7 @@ class Favorite(UUIDMixin, Base):
         UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE")
     )
     farmer_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("farmer_profiles.id", ondelete="CASCADE")
+        UUID(as_uuid=True), ForeignKey("seller_profiles.id", ondelete="CASCADE")
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -48,4 +48,4 @@ class Favorite(UUIDMixin, Base):
 
     buyer: Mapped["BuyerProfile"] = relationship(back_populates="favorites")
     product: Mapped["Product | None"] = relationship()
-    farmer: Mapped["FarmerProfile | None"] = relationship()
+    farmer: Mapped["SellerProfile | None"] = relationship()

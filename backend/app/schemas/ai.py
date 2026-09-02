@@ -2,7 +2,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.schemas.farmer import PublicFarmerProfileRead
+from app.schemas.farmer import PublicSellerProfileRead
 from app.schemas.product import ProductListItem
 
 
@@ -12,7 +12,7 @@ class AIRecommendationRequest(BaseModel):
 
 class AIRecommendationResponse(BaseModel):
     products: list[ProductListItem]
-    farmers: list[PublicFarmerProfileRead]
+    farmers: list[PublicSellerProfileRead]
 
 
 class AIForecastRequest(BaseModel):

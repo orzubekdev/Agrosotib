@@ -1,4 +1,7 @@
-export type UserRole = "FARMER" | "BUYER" | "DRIVER" | "ADMIN";
+// FARMER kept for backward compatibility with any already-cached role value —
+// new signups and all migrated accounts use SELLER (Phase 23: farmer -> seller
+// domain migration; the backend enum keeps FARMER defined the same way).
+export type UserRole = "FARMER" | "SELLER" | "BUYER" | "DRIVER" | "ADMIN";
 
 export interface UserSummary {
   id: string;

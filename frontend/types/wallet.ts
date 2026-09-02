@@ -51,7 +51,7 @@ export const REFUND_REASON_LABELS: Record<RefundReason, string> = {
   WRONG_PRODUCT: "Noto'g'ri mahsulot",
   DELIVERY_FAILURE: "Yetkazib berish muammosi",
   BUYER_REQUEST: "Xaridor so'rovi",
-  FARMER_REQUEST: "Fermer so'rovi",
+  FARMER_REQUEST: "Sotuvchi so'rovi",
   ADMIN_ADJUSTMENT: "Admin tuzatishi",
   OTHER: "Boshqa sabab",
 };

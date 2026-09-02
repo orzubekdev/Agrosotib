@@ -22,7 +22,7 @@ export const SUPPORT_CATEGORY_LABELS: Record<SupportTicketCategory, string> = {
   DELIVERY: "Yetkazib berish",
   PAYMENT: "To'lov",
   REFUND: "Qaytarish",
-  FARMER: "Fermer",
+  FARMER: "Sotuvchi",
   DRIVER: "Haydovchi",
   PRODUCT: "Mahsulot",
   ACCOUNT: "Hisob",

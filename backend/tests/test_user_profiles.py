@@ -32,7 +32,7 @@ def test_farmer_creation(db):
 
     assert farmer.id is not None
     assert farmer.verification_status == VerificationStatus.PENDING
-    assert farmer.user.role == UserRole.FARMER
+    assert farmer.user.role == UserRole.SELLER
 
 
 def test_buyer_creation(db):

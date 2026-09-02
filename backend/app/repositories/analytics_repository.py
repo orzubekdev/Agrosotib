@@ -33,7 +33,7 @@ from app.models.enums import (
     RefundStatus,
     UserRole,
 )
-from app.models.farmer import Farm, FarmerProfile
+from app.models.farmer import Farm, SellerProfile
 from app.models.ledger import FinancialTransaction
 from app.models.order import Order, OrderItem
 from app.models.payment import Payment, PaymentAttempt
@@ -298,13 +298,13 @@ class AnalyticsRepository:
         self, date_from: date, date_to: date, *, limit: int = 10
     ) -> list[tuple]:
         stmt = (
-            select(FarmerProfile.id, FarmerProfile.business_name, func.sum(Order.subtotal))
-            .join(Order, Order.farmer_id == FarmerProfile.id)
+            select(SellerProfile.id, SellerProfile.business_name, func.sum(Order.subtotal))
+            .join(Order, Order.farmer_id == SellerProfile.id)
             .where(
                 Order.status == OrderStatus.COMPLETED,
                 func.date(Order.created_at).between(date_from, date_to),
             )
-            .group_by(FarmerProfile.id, FarmerProfile.business_name)
+            .group_by(SellerProfile.id, SellerProfile.business_name)
             .order_by(func.sum(Order.subtotal).desc())
             .limit(limit)
         )
@@ -474,7 +474,7 @@ class AnalyticsRepository:
 
     def average_rating_for_farmer(self, farmer_id: uuid.UUID) -> float | None:
         stmt = select(func.avg(Rating.rating)).where(
-            Rating.to_user_id == FarmerProfile.user_id, FarmerProfile.id == farmer_id
+            Rating.to_user_id == SellerProfile.user_id, SellerProfile.id == farmer_id
         )
         value = self.db.scalar(stmt)
         return float(value) if value is not None else None
@@ -549,11 +549,11 @@ class AnalyticsRepository:
         rows = list(self.db.execute(stmt).all())
 
         farmers_stmt = (
-            select(Region.id, func.count(func.distinct(FarmerProfile.id)))
+            select(Region.id, func.count(func.distinct(SellerProfile.id)))
             .select_from(Farm)
             .join(Address, Farm.address_id == Address.id)
             .join(Region, Address.region_id == Region.id)
-            .join(FarmerProfile, Farm.farmer_id == FarmerProfile.id)
+            .join(SellerProfile, Farm.farmer_id == SellerProfile.id)
             .where(Farm.is_active == True)  # noqa: E712
             .group_by(Region.id)
         )

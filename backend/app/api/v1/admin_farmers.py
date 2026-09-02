@@ -10,18 +10,18 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.dependencies import require_permission
 from app.models.enums import DocumentStatus, FarmerStatus, VerificationStatus
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.user import User
 from app.schemas.farmer import (
-    AdminFarmerRead,
-    FarmerListFilters,
-    FarmerStatusUpdate,
-    FarmerVerificationUpdate,
+    AdminSellerRead,
+    SellerAccountStatusUpdate,
+    SellerListFilters,
+    SellerVerificationUpdate,
 )
 from app.schemas.farmer_document import FarmerDocumentRead
 from app.schemas.pagination import Page
 from app.services.farmer_document_service import FarmerDocumentService
-from app.services.farmer_service import FarmerService
+from app.services.farmer_service import SellerService
 
 router = APIRouter(prefix="/admin/farmers", tags=["admin"])
 
@@ -30,16 +30,16 @@ _require_verify = require_permission("farmers.verify")
 _require_suspend = require_permission("farmers.suspend")
 
 
-def get_farmer_service(db: Session = Depends(get_db)) -> FarmerService:
-    return FarmerService(db)
+def get_farmer_service(db: Session = Depends(get_db)) -> SellerService:
+    return SellerService(db)
 
 
 def get_farmer_document_service(db: Session = Depends(get_db)) -> FarmerDocumentService:
     return FarmerDocumentService(db)
 
 
-def _to_admin_read(farmer: FarmerProfile, farms_count: int) -> AdminFarmerRead:
-    return AdminFarmerRead(
+def _to_admin_read(farmer: SellerProfile, farms_count: int) -> AdminSellerRead:
+    return AdminSellerRead(
         id=farmer.id,
         user_id=farmer.user_id,
         business_name=farmer.business_name,
@@ -58,7 +58,7 @@ def _to_admin_read(farmer: FarmerProfile, farms_count: int) -> AdminFarmerRead:
 
 @router.get(
     "",
-    response_model=Page[AdminFarmerRead],
+    response_model=Page[AdminSellerRead],
     summary="List farmers",
     description="Filter by verification_status/status/min_rating/date range; search by name/phone.",
 )
@@ -72,9 +72,9 @@ def list_farmers(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     _admin: User = Depends(_require_read),
-    service: FarmerService = Depends(get_farmer_service),
-) -> Page[AdminFarmerRead]:
-    filters = FarmerListFilters(
+    service: SellerService = Depends(get_farmer_service),
+) -> Page[AdminSellerRead]:
+    filters = SellerListFilters(
         verification_status=verification_status,
         status=status,
         min_rating=min_rating,
@@ -93,49 +93,49 @@ def list_farmers(
 
 @router.get(
     "/{farmer_id}",
-    response_model=AdminFarmerRead,
+    response_model=AdminSellerRead,
     summary="Farmer details",
-    responses={404: {"description": "FARMER_NOT_FOUND"}},
+    responses={404: {"description": "SELLER_NOT_FOUND"}},
 )
 def get_farmer(
     farmer_id: uuid.UUID,
     _admin: User = Depends(_require_read),
-    service: FarmerService = Depends(get_farmer_service),
-) -> AdminFarmerRead:
+    service: SellerService = Depends(get_farmer_service),
+) -> AdminSellerRead:
     farmer = service.admin_get(farmer_id)
     return _to_admin_read(farmer, service.farms_count(farmer.id))
 
 
 @router.patch(
     "/{farmer_id}/verification",
-    response_model=AdminFarmerRead,
+    response_model=AdminSellerRead,
     summary="Approve or reject a farmer",
     description='Body: {"status": "APPROVED"|"REJECTED", "note": "..."}. Logged to admin_actions.',
-    responses={404: {"description": "FARMER_NOT_FOUND"}, 422: {"description": "VALIDATION_ERROR"}},
+    responses={404: {"description": "SELLER_NOT_FOUND"}, 422: {"description": "VALIDATION_ERROR"}},
 )
 def set_verification(
     farmer_id: uuid.UUID,
-    payload: FarmerVerificationUpdate,
+    payload: SellerVerificationUpdate,
     admin: User = Depends(_require_verify),
-    service: FarmerService = Depends(get_farmer_service),
-) -> AdminFarmerRead:
+    service: SellerService = Depends(get_farmer_service),
+) -> AdminSellerRead:
     farmer = service.admin_set_verification(admin, farmer_id, payload)
     return _to_admin_read(farmer, service.farms_count(farmer.id))
 
 
 @router.patch(
     "/{farmer_id}/status",
-    response_model=AdminFarmerRead,
+    response_model=AdminSellerRead,
     summary="Suspend or unsuspend a farmer",
     description='Body: {"status": "ACTIVE" | "SUSPENDED", "note": "..."}. Logged to admin_actions.',
-    responses={404: {"description": "FARMER_NOT_FOUND"}},
+    responses={404: {"description": "SELLER_NOT_FOUND"}},
 )
 def set_status(
     farmer_id: uuid.UUID,
-    payload: FarmerStatusUpdate,
+    payload: SellerAccountStatusUpdate,
     admin: User = Depends(_require_suspend),
-    service: FarmerService = Depends(get_farmer_service),
-) -> AdminFarmerRead:
+    service: SellerService = Depends(get_farmer_service),
+) -> AdminSellerRead:
     farmer = service.admin_set_status(admin, farmer_id, payload)
     return _to_admin_read(farmer, service.farms_count(farmer.id))
 

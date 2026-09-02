@@ -5,9 +5,9 @@ import uuid
 
 import pytest
 
-from app.core.exceptions import FarmerNotFoundError
+from app.core.exceptions import SellerNotFoundError
 from app.models.enums import VerificationStatus
-from app.services.farmer_service import FarmerService
+from app.services.farmer_service import SellerService
 from tests.factories import make_address, make_farm, make_farmer
 
 
@@ -23,7 +23,7 @@ def test_public_farmer_profile(db):
     address.city, address.district = "Samarqand", "Payariq"
     db.flush()
 
-    service = FarmerService(db)
+    service = SellerService(db)
     profile = service.get_public_profile(farmer.id)
 
     assert profile.business_name == "Qibray Fermer Xo'jaligi"
@@ -34,7 +34,7 @@ def test_public_farmer_profile(db):
 
 def test_public_farmer_profile_hides_private_data(db):
     farmer = make_farmer(db)
-    service = FarmerService(db)
+    service = SellerService(db)
 
     profile = service.get_public_profile(farmer.id)
 
@@ -48,7 +48,7 @@ def test_public_farmer_profile_hides_private_data(db):
 
 def test_public_farmer_profile_without_farms_has_no_city(db):
     farmer = make_farmer(db)
-    service = FarmerService(db)
+    service = SellerService(db)
 
     profile = service.get_public_profile(farmer.id)
 
@@ -57,7 +57,7 @@ def test_public_farmer_profile_without_farms_has_no_city(db):
 
 
 def test_public_farmer_profile_not_found(db):
-    service = FarmerService(db)
+    service = SellerService(db)
 
-    with pytest.raises(FarmerNotFoundError):
+    with pytest.raises(SellerNotFoundError):
         service.get_public_profile(uuid.uuid4())
