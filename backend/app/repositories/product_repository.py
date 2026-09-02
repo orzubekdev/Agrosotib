@@ -6,7 +6,7 @@ from sqlalchemy import Float, case, cast, func, null, or_, select, update
 
 from app.models.address import Address
 from app.models.enums import ProductModerationStatus, ProductStatus
-from app.models.farmer import Farm, FarmerProfile
+from app.models.farmer import Farm, SellerProfile
 from app.models.product import Product, ProductCategory
 from app.repositories.base import BaseRepository
 from app.schemas.product import ProductSearchFilters, ProductSort
@@ -215,7 +215,7 @@ class ProductRepository(BaseRepository[Product]):
         it never multiplies rows — safe to count/paginate directly)."""
         base = (
             select(Product)
-            .join(FarmerProfile, Product.farmer_id == FarmerProfile.id)
+            .join(SellerProfile, Product.farmer_id == SellerProfile.id)
             .join(ProductCategory, Product.category_id == ProductCategory.id)
             .outerjoin(Farm, Product.farm_id == Farm.id)
             .outerjoin(Address, Farm.address_id == Address.id)
@@ -256,7 +256,7 @@ class ProductRepository(BaseRepository[Product]):
         if filters.pickup_available is not None:
             base = base.where(Product.pickup_available == filters.pickup_available)
         if filters.min_farmer_rating is not None:
-            base = base.where(FarmerProfile.rating >= filters.min_farmer_rating)
+            base = base.where(SellerProfile.rating >= filters.min_farmer_rating)
         if filters.quality_grade is not None:
             base = base.where(Product.quality_grade == filters.quality_grade)
         if filters.harvest_within_days is not None:
@@ -284,7 +284,7 @@ class ProductRepository(BaseRepository[Product]):
         elif filters.sort == ProductSort.PRICE_DESC:
             data_stmt = data_stmt.order_by(Product.price.desc())
         elif filters.sort == ProductSort.RATING:
-            data_stmt = data_stmt.order_by(FarmerProfile.rating.desc())
+            data_stmt = data_stmt.order_by(SellerProfile.rating.desc())
         elif filters.sort == ProductSort.POPULAR:
             data_stmt = data_stmt.order_by(Product.view_count.desc())
         elif filters.sort == ProductSort.DISTANCE and point is not None:

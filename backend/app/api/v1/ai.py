@@ -16,13 +16,13 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.dependencies import (
     require_active_buyer,
-    require_approved_farmer,
+    require_approved_seller,
     require_permission,
 )
 from app.core.exceptions import AiRateLimitError
 from app.core.redis import get_redis
 from app.models.buyer import BuyerProfile
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.user import User
 from app.schemas.ai import (
     AIAdminQueryRequest,
@@ -91,7 +91,7 @@ def forecast(
 )
 def price_recommendation(
     payload: AIPriceRecommendationRequest,
-    farmer: FarmerProfile = Depends(require_approved_farmer),
+    farmer: SellerProfile = Depends(require_approved_seller),
     db: Session = Depends(get_db),
     redis_client: redis.Redis = Depends(get_redis),
 ) -> PriceRecommendationRead:

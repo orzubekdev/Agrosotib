@@ -17,7 +17,7 @@ from app.core.redis import get_redis
 from app.core.request_utils import require_search_rate_limit
 from app.models.enums import ProductUnit, QualityGrade
 from app.schemas.category import ProductCategoryRead
-from app.schemas.farmer import PublicFarmerProfileRead
+from app.schemas.farmer import PublicSellerProfileRead
 from app.schemas.pagination import Page
 from app.schemas.product import (
     ProductDetailRead,
@@ -27,7 +27,7 @@ from app.schemas.product import (
     ProductSuggestion,
 )
 from app.services.category_service import CategoryService
-from app.services.farmer_service import FarmerService
+from app.services.farmer_service import SellerService
 from app.services.product_search_service import ProductSearchService
 
 router = APIRouter(prefix="/marketplace", tags=["marketplace"])
@@ -45,8 +45,8 @@ def get_category_service(
     return CategoryService(db, redis_client)
 
 
-def get_farmer_service(db: Session = Depends(get_db)) -> FarmerService:
-    return FarmerService(db)
+def get_farmer_service(db: Session = Depends(get_db)) -> SellerService:
+    return SellerService(db)
 
 
 def _filters(
@@ -165,11 +165,11 @@ def suggestions(
 
 @router.get(
     "/farmers/{farmer_id}",
-    response_model=PublicFarmerProfileRead,
+    response_model=PublicSellerProfileRead,
     summary="Public farmer profile (spec §13)",
-    responses={404: {"description": "FARMER_NOT_FOUND"}},
+    responses={404: {"description": "SELLER_NOT_FOUND"}},
 )
 def farmer_profile(
-    farmer_id: uuid.UUID, service: FarmerService = Depends(get_farmer_service)
-) -> PublicFarmerProfileRead:
+    farmer_id: uuid.UUID, service: SellerService = Depends(get_farmer_service)
+) -> PublicSellerProfileRead:
     return service.get_public_profile(farmer_id)

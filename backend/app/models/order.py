@@ -45,9 +45,19 @@ class Order(UUIDMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
+    # farmer_id is the legacy, still-live ownership column (read by many
+    # existing call sites) — see docs/PHASE_23_FARMER_TO_SELLER.md. seller_id
+    # is the new column, kept in sync at write time (checkout_service /
+    # rfq_service order creation); both always hold the same value per row.
     farmer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("farmer_profiles.id", ondelete="RESTRICT"),
+        ForeignKey("seller_profiles.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    seller_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("seller_profiles.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,
     )
@@ -91,7 +101,10 @@ class Order(UUIDMixin, TimestampMixin, Base):
 
     order_group: Mapped["OrderGroup"] = relationship(back_populates="orders")
     buyer: Mapped["BuyerProfile"] = relationship(back_populates="orders")
-    farmer: Mapped["FarmerProfile"] = relationship()
+    # foreign_keys pinned to farmer_id: seller_id is a second FK to the same
+    # table (kept in sync, not yet relationship-mapped) — see farmer_id's
+    # comment above, which would otherwise make this join ambiguous.
+    farmer: Mapped["SellerProfile"] = relationship(foreign_keys=[farmer_id])
     pickup_address: Mapped["Address"] = relationship(foreign_keys=[pickup_address_id])
     delivery_address: Mapped["Address | None"] = relationship(foreign_keys=[delivery_address_id])
 

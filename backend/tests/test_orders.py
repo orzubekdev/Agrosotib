@@ -37,6 +37,7 @@ def _make_order(db, buyer, farmer, pickup_address, **kwargs) -> Order:
         order_group_id=order_group.id,
         buyer_id=buyer.id,
         farmer_id=farmer.id,
+        seller_id=farmer.id,
         pickup_address_id=pickup_address.id,
         order_number=kwargs.pop("order_number", f"ORD-{uuid.uuid4().hex[:10].upper()}"),
         delivery_method=kwargs.pop("delivery_method", DeliveryMethod.PICKUP),

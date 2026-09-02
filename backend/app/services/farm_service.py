@@ -12,7 +12,7 @@ from app.core.exceptions import (
     InvalidLocationError,
 )
 from app.models.address import Address
-from app.models.farmer import Farm, FarmerProfile
+from app.models.farmer import Farm, SellerProfile
 from app.repositories.farm_repository import FarmRepository
 from app.repositories.product_repository import ProductRepository
 from app.schemas.farm import FarmCreate, FarmUpdate, InlineAddressCreate
@@ -45,7 +45,7 @@ class FarmService:
         self.region_resolver = RegionResolver(db)
 
     def _create_inline_address(
-        self, farmer: FarmerProfile, payload: InlineAddressCreate
+        self, farmer: SellerProfile, payload: InlineAddressCreate
     ) -> Address:
         _validate_coordinates(payload.latitude, payload.longitude)
         region = self.region_resolver.resolve(city=payload.city, district=payload.district)
@@ -64,7 +64,7 @@ class FarmService:
         self.db.flush()
         return address
 
-    def create(self, farmer: FarmerProfile, payload: FarmCreate) -> Farm:
+    def create(self, farmer: SellerProfile, payload: FarmCreate) -> Farm:
         _validate_coordinates(payload.latitude, payload.longitude)
         _validate_area(payload.area_hectare)
 
@@ -86,10 +86,10 @@ class FarmService:
         self.db.commit()
         return farm
 
-    def list_for_farmer(self, farmer: FarmerProfile) -> list[Farm]:
+    def list_for_farmer(self, farmer: SellerProfile) -> list[Farm]:
         return self.farms.list_by_farmer(farmer.id)
 
-    def _get_owned(self, farmer: FarmerProfile, farm_id: uuid.UUID) -> Farm:
+    def _get_owned(self, farmer: SellerProfile, farm_id: uuid.UUID) -> Farm:
         farm = self.farms.get(farm_id)
         if farm is None or not farm.is_active:
             raise FarmNotFoundError("Farm not found")
@@ -97,10 +97,10 @@ class FarmService:
             raise ForbiddenError("You do not have access to this farm")
         return farm
 
-    def get(self, farmer: FarmerProfile, farm_id: uuid.UUID) -> Farm:
+    def get(self, farmer: SellerProfile, farm_id: uuid.UUID) -> Farm:
         return self._get_owned(farmer, farm_id)
 
-    def update(self, farmer: FarmerProfile, farm_id: uuid.UUID, payload: FarmUpdate) -> Farm:
+    def update(self, farmer: SellerProfile, farm_id: uuid.UUID, payload: FarmUpdate) -> Farm:
         farm = self._get_owned(farmer, farm_id)
 
         _validate_coordinates(payload.latitude, payload.longitude)
@@ -124,7 +124,7 @@ class FarmService:
         self.db.commit()
         return farm
 
-    def delete(self, farmer: FarmerProfile, farm_id: uuid.UUID) -> bool:
+    def delete(self, farmer: SellerProfile, farm_id: uuid.UUID) -> bool:
         """True = hard-deleted. False = soft-deleted (had products attached,
         so historical order/delivery data must stay intact — spec §23)."""
         farm = self._get_owned(farmer, farm_id)

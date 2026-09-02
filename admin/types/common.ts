@@ -6,7 +6,10 @@ export interface Page<T> {
   pages: number;
 }
 
-export type UserRole = "FARMER" | "BUYER" | "DRIVER" | "ADMIN";
+// FARMER kept for backward compatibility only — every account was migrated to
+// SELLER (Phase 23: farmer -> seller domain migration); the filter below uses
+// SELLER since that's what /admin/users?role=... actually matches now.
+export type UserRole = "FARMER" | "SELLER" | "BUYER" | "DRIVER" | "ADMIN";
 export type UserAccountStatus = "ACTIVE" | "BLOCKED" | "SUSPENDED";
 export type VerificationStatus = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -22,8 +25,8 @@ export const VERIFICATION_STATUS_LABELS: Record<VerificationStatus, string> = {
   REJECTED: "Rad etilgan",
 };
 
-export const ROLE_LABELS: Record<UserRole, string> = {
-  FARMER: "Fermer",
+export const ROLE_LABELS: Partial<Record<UserRole, string>> = {
+  SELLER: "Sotuvchi",
   BUYER: "Xaridor",
   DRIVER: "Haydovchi",
   ADMIN: "Admin",

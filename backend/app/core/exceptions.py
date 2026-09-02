@@ -81,9 +81,9 @@ class InvalidRoleError(AppError):
     code = "INVALID_ROLE"
 
 
-class FarmerNotFoundError(AppError):
+class SellerNotFoundError(AppError):
     status_code = 404
-    code = "FARMER_NOT_FOUND"
+    code = "SELLER_NOT_FOUND"
 
 
 class FarmNotFoundError(AppError):
@@ -91,14 +91,14 @@ class FarmNotFoundError(AppError):
     code = "FARM_NOT_FOUND"
 
 
-class FarmerNotApprovedError(AppError):
+class SellerNotApprovedError(AppError):
     status_code = 403
-    code = "FARMER_NOT_APPROVED"
+    code = "SELLER_NOT_APPROVED"
 
 
-class FarmerSuspendedError(AppError):
+class SellerSuspendedError(AppError):
     status_code = 403
-    code = "FARMER_SUSPENDED"
+    code = "SELLER_SUSPENDED"
 
 
 class InvalidLocationError(AppError):
@@ -596,7 +596,7 @@ class InsufficientPermissionError(AppError):
 
 class UserNotFoundError(AppError):
     """Generic admin user lookup (`/admin/users/{id}`) — distinct from the
-    per-role FarmerNotFoundError/BuyerNotFoundError/DriverNotFoundError,
+    per-role SellerNotFoundError/BuyerNotFoundError/DriverNotFoundError,
     which look up the role-specific profile row, not the base `users` row."""
 
     status_code = 404

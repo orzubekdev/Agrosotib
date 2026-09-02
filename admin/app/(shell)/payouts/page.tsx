@@ -67,7 +67,7 @@ export default function PayoutsPage() {
               <div>
                 <p className="font-semibold">
                   {p.amount.toLocaleString()} {p.currency} ·{" "}
-                  {p.owner_type === "FARMER" ? "Fermer" : "Haydovchi"}
+                  {p.owner_type === "FARMER" ? "Sotuvchi" : "Haydovchi"}
                 </p>
                 <p className="text-sm text-neutral-500">
                   Manzil: {p.destination}

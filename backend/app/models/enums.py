@@ -8,7 +8,14 @@ import enum
 
 
 class UserRole(str, enum.Enum):
+    # FARMER is kept, but retired from selection/authorization (Phase 23:
+    # farmer -> seller domain migration) — every persisted FARMER row was
+    # migrated to SELLER, and new signups can only pick SELLER. The value
+    # stays defined (a) because Postgres enums can't drop values without a
+    # full type-swap migration, and (b) it's still a valid historical value
+    # for old audit/analytics rows that recorded "FARMER" at the time.
     FARMER = "FARMER"
+    SELLER = "SELLER"
     BUYER = "BUYER"
     DRIVER = "DRIVER"
     ADMIN = "ADMIN"

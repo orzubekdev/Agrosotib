@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import DocumentAlreadyReviewedError, FarmerDocumentNotFoundError
 from app.models.enums import DocumentStatus
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.farmer_document import FarmerDocument
 from app.repositories.farmer_document_repository import FarmerDocumentRepository
 from app.schemas.farmer_document import FarmerDocumentCreate
@@ -18,7 +18,7 @@ class FarmerDocumentService:
         self.db = db
         self.documents = FarmerDocumentRepository(db)
 
-    def upload(self, farmer: FarmerProfile, payload: FarmerDocumentCreate) -> FarmerDocument:
+    def upload(self, farmer: SellerProfile, payload: FarmerDocumentCreate) -> FarmerDocument:
         document = FarmerDocument(
             farmer_id=farmer.id,
             document_type=payload.document_type,
@@ -30,10 +30,10 @@ class FarmerDocumentService:
         self.db.commit()
         return document
 
-    def list_for_farmer(self, farmer: FarmerProfile) -> list[FarmerDocument]:
+    def list_for_farmer(self, farmer: SellerProfile) -> list[FarmerDocument]:
         return self.documents.list_by_farmer(farmer.id)
 
-    def delete(self, farmer: FarmerProfile, document_id: uuid.UUID) -> None:
+    def delete(self, farmer: SellerProfile, document_id: uuid.UUID) -> None:
         document = self.documents.get_owned(document_id, farmer.id)
         if document is None:
             raise FarmerDocumentNotFoundError("Document not found")

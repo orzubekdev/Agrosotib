@@ -30,10 +30,10 @@ def test_list_users_filters_by_role(db):
     db.commit()
     service = AdminService(db)
     items, total = service.list_users(
-        AdminUserListFilters(role=UserRole.FARMER), page=1, page_size=20
+        AdminUserListFilters(role=UserRole.SELLER), page=1, page_size=20
     )
     assert total >= 1
-    assert all(u.role == UserRole.FARMER for u in items)
+    assert all(u.role == UserRole.SELLER for u in items)
 
 
 def test_get_user_raises_when_missing(db):

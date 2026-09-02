@@ -19,7 +19,7 @@ from datetime import UTC, date, datetime
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.exceptions import BulkImportTooLargeError, FarmerSuspendedError
+from app.core.exceptions import BulkImportTooLargeError, SellerSuspendedError
 from app.models.enums import (
     BulkImportStatus,
     FarmerStatus,
@@ -27,7 +27,7 @@ from app.models.enums import (
     ProductUnit,
     QualityGrade,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.product_bulk_import_job import ProductBulkImportJob
 from app.repositories.category_repository import CategoryRepository
 from app.repositories.product_bulk_import_job_repository import ProductBulkImportJobRepository
@@ -59,7 +59,7 @@ class ProductImportService:
         self.storage = get_storage_backend()
 
     def create_job(
-        self, farmer: FarmerProfile, *, content: bytes, settings: Settings
+        self, farmer: SellerProfile, *, content: bytes, settings: Settings
     ) -> ProductBulkImportJob:
         rows = list(csv.reader(io.StringIO(content.decode("utf-8-sig"))))
         row_count = max(len(rows) - 1, 0)
@@ -89,7 +89,7 @@ class ProductImportService:
                     break
         return category.id if category else None
 
-    def _parse_row(self, farmer: FarmerProfile, row_number: int, row: dict) -> _RowResult:
+    def _parse_row(self, farmer: SellerProfile, row_number: int, row: dict) -> _RowResult:
         result = _RowResult(row_number=row_number)
 
         name = (row.get("name") or "").strip()
@@ -192,7 +192,7 @@ class ProductImportService:
             raise ValueError(f"Bulk import job {job_id} not found")
         farmer = job.farmer
         if farmer.status == FarmerStatus.SUSPENDED:
-            raise FarmerSuspendedError("Farmer account is suspended")
+            raise SellerSuspendedError("Farmer account is suspended")
 
         job.status = BulkImportStatus.PROCESSING
         self.db.commit()
@@ -227,13 +227,13 @@ class ProductImportService:
         self.db.commit()
         return job
 
-    def get_job(self, farmer: FarmerProfile, job_id: uuid.UUID) -> ProductBulkImportJob | None:
+    def get_job(self, farmer: SellerProfile, job_id: uuid.UUID) -> ProductBulkImportJob | None:
         job = self.jobs.get(job_id)
         if job is None or job.farmer_id != farmer.id:
             return None
         return job
 
     def list_jobs(
-        self, farmer: FarmerProfile, *, page: int, page_size: int
+        self, farmer: SellerProfile, *, page: int, page_size: int
     ) -> tuple[list[ProductBulkImportJob], int]:
         return self.jobs.list_for_farmer_paginated(farmer.id, page=page, page_size=page_size)

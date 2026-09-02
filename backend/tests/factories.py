@@ -35,7 +35,6 @@ from app.models import (
     Farm,
     FarmerDailyMetric,
     FarmerDocument,
-    FarmerProfile,
     FeatureFlag,
     FinancialAuditLog,
     FinancialTransaction,
@@ -66,6 +65,7 @@ from app.models import (
     ReportExport,
     ScheduledReport,
     SearchHistory,
+    SellerProfile,
     StockReservation,
     SupportTicket,
     SupportTicketNote,
@@ -148,9 +148,9 @@ def make_user(db: Session, role: UserRole, **kwargs) -> User:
     return user
 
 
-def make_farmer(db: Session, **kwargs) -> FarmerProfile:
-    user = make_user(db, UserRole.FARMER)
-    farmer = FarmerProfile(
+def make_farmer(db: Session, **kwargs) -> SellerProfile:
+    user = make_user(db, UserRole.SELLER)
+    farmer = SellerProfile(
         user_id=user.id, business_name=kwargs.pop("business_name", "Test Farm LLC"), **kwargs
     )
     db.add(farmer)
@@ -237,7 +237,7 @@ def make_address(
 
 def make_farm(
     db: Session,
-    farmer: FarmerProfile,
+    farmer: SellerProfile,
     address: Address | None = None,
     lat: float = 41.311081,
     lng: float = 69.240562,
@@ -267,11 +267,12 @@ def make_category(
 
 
 def make_product(
-    db: Session, farmer: FarmerProfile, category: ProductCategory | None = None, **kwargs
+    db: Session, farmer: SellerProfile, category: ProductCategory | None = None, **kwargs
 ) -> Product:
     category = category or make_category(db)
     product = Product(
         farmer_id=farmer.id,
+        seller_id=farmer.id,
         category_id=category.id,
         name=kwargs.pop("name", "Pomidor"),
         slug=kwargs.pop("slug", f"product-{uuid.uuid4().hex[:8]}"),
@@ -324,7 +325,7 @@ def make_order_group(db: Session, buyer: BuyerProfile, **kwargs) -> OrderGroup:
 def make_order(
     db: Session,
     buyer: BuyerProfile,
-    farmer: FarmerProfile,
+    farmer: SellerProfile,
     pickup_address: Address,
     order_group: OrderGroup | None = None,
     **kwargs,
@@ -334,6 +335,7 @@ def make_order(
         order_group_id=order_group.id,
         buyer_id=buyer.id,
         farmer_id=farmer.id,
+        seller_id=farmer.id,
         pickup_address_id=pickup_address.id,
         order_number=kwargs.pop("order_number", f"ORD-{uuid.uuid4().hex[:10].upper()}"),
         delivery_method=kwargs.pop("delivery_method", DeliveryMethod.PICKUP),
@@ -977,7 +979,7 @@ def make_report_export(db: Session, **kwargs) -> ReportExport:
     return export
 
 
-def make_farmer_document(db: Session, farmer: FarmerProfile, **kwargs) -> FarmerDocument:
+def make_farmer_document(db: Session, farmer: SellerProfile, **kwargs) -> FarmerDocument:
     document = FarmerDocument(
         farmer_id=farmer.id,
         document_type=kwargs.pop("document_type", FarmerDocumentType.ID),
@@ -1074,7 +1076,7 @@ def make_driver_daily_metric(db: Session, driver: DriverProfile, **kwargs) -> Dr
     return metric
 
 
-def make_farmer_daily_metric(db: Session, farmer: FarmerProfile, **kwargs) -> FarmerDailyMetric:
+def make_farmer_daily_metric(db: Session, farmer: SellerProfile, **kwargs) -> FarmerDailyMetric:
     metric = FarmerDailyMetric(farmer_id=farmer.id, date=kwargs.pop("date"), **kwargs)
     db.add(metric)
     db.flush()

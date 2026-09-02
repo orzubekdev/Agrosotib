@@ -10,12 +10,16 @@ import { BUSINESS_TYPE_LABELS } from "@/types/buyer";
 import type { BusinessType } from "@/types/buyer";
 
 type Step = "phone" | "otp" | "role";
-type Role = "FARMER" | "BUYER" | "DRIVER";
+// SELLER is the only farmer-equivalent value selectable/submitted from this
+// form (Phase 23: backend's SELECTABLE_ROLES no longer accepts FARMER for
+// new signups). The dashboard route itself is still /farmer/dashboard — the
+// frontend route tree wasn't renamed in this phase, only the domain role.
+type Role = "SELLER" | "BUYER" | "DRIVER";
 
 const BUSINESS_TYPES = Object.keys(BUSINESS_TYPE_LABELS) as BusinessType[];
 
 function dashboardPathForRole(role: UserRole | null): string {
-  if (role === "FARMER") return "/farmer/dashboard";
+  if (role === "SELLER" || role === "FARMER") return "/farmer/dashboard";
   if (role === "BUYER") return "/buyer/dashboard";
   if (role === "DRIVER") return "/driver/dashboard";
   return "/";
@@ -26,7 +30,7 @@ export default function LoginPage() {
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
-  const [role, setRole] = useState<Role>("FARMER");
+  const [role, setRole] = useState<Role>("SELLER");
   const [businessName, setBusinessName] = useState("");
   const [businessType, setBusinessType] = useState<BusinessType>("RESTAURANT");
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +80,7 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const body: Record<string, unknown> = { role };
-      if (role === "FARMER") body.business_name = businessName;
+      if (role === "SELLER") body.business_name = businessName;
       if (role === "BUYER") {
         body.company_name = businessName;
         body.business_type = businessType;
@@ -149,7 +153,7 @@ export default function LoginPage() {
         <form onSubmit={selectRole} className="flex flex-col gap-3">
           <p className="text-sm text-neutral-500">Siz kim sifatida ro'yxatdan o'tmoqchisiz?</p>
           <div className="flex gap-2">
-            {(["FARMER", "BUYER", "DRIVER"] as Role[]).map((r) => (
+            {(["SELLER", "BUYER", "DRIVER"] as Role[]).map((r) => (
               <button
                 type="button"
                 key={r}
@@ -158,13 +162,13 @@ export default function LoginPage() {
                   role === r ? "border-blue-700 bg-blue-50 text-blue-800" : "border-neutral-300"
                 }`}
               >
-                {r === "FARMER" ? "Sotuvchi" : r === "BUYER" ? "Xaridor" : "Haydovchi"}
+                {r === "SELLER" ? "Sotuvchi" : r === "BUYER" ? "Xaridor" : "Haydovchi"}
               </button>
             ))}
           </div>
-          {(role === "FARMER" || role === "BUYER") && (
+          {(role === "SELLER" || role === "BUYER") && (
             <label className="text-sm font-medium">
-              {role === "FARMER" ? "Biznes nomi" : "Kompaniya nomi"}
+              {role === "SELLER" ? "Biznes nomi" : "Kompaniya nomi"}
               <input
                 className="mt-1 w-full rounded border px-3 py-2"
                 value={businessName}

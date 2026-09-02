@@ -13,11 +13,11 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.exceptions import (
     CategoryNotFoundError,
-    FarmerSuspendedError,
     FarmNotFoundError,
     ForbiddenError,
     ProductNotFoundError,
     RejectionReasonRequiredError,
+    SellerSuspendedError,
 )
 from app.models.enums import (
     AnalyticsActorType,
@@ -29,7 +29,7 @@ from app.models.enums import (
     ProductStatus,
     VerificationStatus,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.product import Product
 from app.models.product_price_history import ProductPriceHistory
 from app.repositories.category_repository import CategoryRepository
@@ -61,13 +61,13 @@ class ProductService:
         self.analytics = AnalyticsEventService(db)
         self.redis = redis_client
 
-    def _farmer_can_publish(self, farmer: FarmerProfile) -> bool:
+    def _farmer_can_publish(self, farmer: SellerProfile) -> bool:
         return (
             farmer.verification_status == VerificationStatus.APPROVED
             and farmer.status == FarmerStatus.ACTIVE
         )
 
-    def _resolve_status(self, farmer: FarmerProfile, requested: ProductStatus) -> ProductStatus:
+    def _resolve_status(self, farmer: SellerProfile, requested: ProductStatus) -> ProductStatus:
         if requested == ProductStatus.ACTIVE and not self._farmer_can_publish(farmer):
             return ProductStatus.DRAFT
         return requested
@@ -76,7 +76,7 @@ class ProductService:
         if self.categories.get(category_id) is None:
             raise CategoryNotFoundError("Category not found")
 
-    def _validate_farm(self, farmer: FarmerProfile, farm_id: uuid.UUID | None) -> None:
+    def _validate_farm(self, farmer: SellerProfile, farm_id: uuid.UUID | None) -> None:
         if farm_id is None:
             return
         farm = self.farms.get(farm_id)
@@ -86,7 +86,7 @@ class ProductService:
             raise ForbiddenError("You do not have access to this farm")
 
     def _default_origin_region(
-        self, farmer: FarmerProfile, farm_id: uuid.UUID | None
+        self, farmer: SellerProfile, farm_id: uuid.UUID | None
     ) -> str | None:
         """Spec §24 — defaults from the farm's own address city, editable
         independently afterward. Falls back to the farmer's first farm with
@@ -96,9 +96,9 @@ class ProductService:
             return farm.address.city
         return None
 
-    def create(self, farmer: FarmerProfile, payload: ProductCreate) -> Product:
+    def create(self, farmer: SellerProfile, payload: ProductCreate) -> Product:
         if farmer.status == FarmerStatus.SUSPENDED:
-            raise FarmerSuspendedError("Farmer account is suspended")
+            raise SellerSuspendedError("Farmer account is suspended")
 
         self._validate_category(payload.category_id)
         self._validate_farm(farmer, payload.farm_id)
@@ -112,6 +112,7 @@ class ProductService:
 
         product = Product(
             farmer_id=farmer.id,
+            seller_id=farmer.id,
             farm_id=payload.farm_id,
             category_id=payload.category_id,
             name=payload.name,
@@ -149,7 +150,7 @@ class ProductService:
         self.db.commit()
         return product
 
-    def _get_owned(self, farmer: FarmerProfile, product_id: uuid.UUID) -> Product:
+    def _get_owned(self, farmer: SellerProfile, product_id: uuid.UUID) -> Product:
         product = self.products.get(product_id)
         if product is None:
             raise ProductNotFoundError("Product not found")
@@ -157,12 +158,12 @@ class ProductService:
             raise ForbiddenError("You do not have access to this product")
         return product
 
-    def get(self, farmer: FarmerProfile, product_id: uuid.UUID) -> Product:
+    def get(self, farmer: SellerProfile, product_id: uuid.UUID) -> Product:
         return self._get_owned(farmer, product_id)
 
     def list_for_farmer(
         self,
-        farmer: FarmerProfile,
+        farmer: SellerProfile,
         *,
         status: ProductStatus | None,
         category_id: uuid.UUID | None,
@@ -180,7 +181,7 @@ class ProductService:
         )
 
     def _apply_quantity_change(
-        self, farmer: FarmerProfile, product: Product, new_quantity: float
+        self, farmer: SellerProfile, product: Product, new_quantity: float
     ) -> None:
         old_quantity = float(product.available_quantity)
         was_out_of_stock = product.status == ProductStatus.OUT_OF_STOCK
@@ -207,7 +208,7 @@ class ProductService:
             )
 
     def update(
-        self, farmer: FarmerProfile, product_id: uuid.UUID, payload: ProductUpdate
+        self, farmer: SellerProfile, product_id: uuid.UUID, payload: ProductUpdate
     ) -> Product:
         product = self._get_owned(farmer, product_id)
 
@@ -262,7 +263,7 @@ class ProductService:
         return product
 
     def set_status(
-        self, farmer: FarmerProfile, product_id: uuid.UUID, payload: ProductStatusUpdate
+        self, farmer: SellerProfile, product_id: uuid.UUID, payload: ProductStatusUpdate
     ) -> Product:
         product = self._get_owned(farmer, product_id)
         product.status = self._resolve_status(farmer, payload.status)
@@ -270,7 +271,7 @@ class ProductService:
         invalidate_product_cache(self.redis, product.id)
         return product
 
-    def delete(self, farmer: FarmerProfile, product_id: uuid.UUID) -> bool:
+    def delete(self, farmer: SellerProfile, product_id: uuid.UUID) -> bool:
         """True = hard-deleted. False = deactivated (order history exists —
         Phase 6 spec §23, mirrors FarmService.delete from Phase 4)."""
         product = self._get_owned(farmer, product_id)

@@ -23,7 +23,7 @@ def run_daily_analytics(db: Session, *, for_date: date | None = None) -> DailyAn
     )
     refunds = analytics.refund_total(target, target)
     new_users = users.count_new_since(target)
-    new_farmers = users.count_new_since(target, role=UserRole.FARMER)
+    new_farmers = users.count_new_since(target, role=UserRole.SELLER)
     new_buyers = users.count_new_since(target, role=UserRole.BUYER)
     new_drivers = users.count_new_since(target, role=UserRole.DRIVER)
     completed_deliveries = analytics.driver_completed_deliveries(target, target)

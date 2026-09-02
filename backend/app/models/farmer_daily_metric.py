@@ -18,7 +18,7 @@ class FarmerDailyMetric(Base, UUIDMixin):
 
     farmer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("farmer_profiles.id", ondelete="CASCADE"),
+        ForeignKey("seller_profiles.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )

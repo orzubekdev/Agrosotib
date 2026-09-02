@@ -117,7 +117,7 @@ class BuyerService:
         self, admin_user: User, buyer_id: uuid.UUID, payload: BuyerVerificationUpdate
     ) -> BuyerProfile:
         """Phase 19 spec §13-14 — business verification review, same shape
-        as `FarmerService`'s verification endpoint. Review-only: nothing in
+        as `SellerService`'s verification endpoint. Review-only: nothing in
         checkout/RFQ/order flows currently gates on `verification_status`
         (see docs/business-logic.md §22 for the scoping note), so changing
         it has no side effect on the buyer's ability to trade yet."""
