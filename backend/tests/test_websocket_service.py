@@ -3,6 +3,8 @@
 
 import uuid
 
+import pytest
+
 from app.models.enums import DeliveryRequestStatus, UserRole
 from app.services.websocket_service import WebSocketService
 from tests.factories import (
@@ -43,6 +45,10 @@ def test_farmer_can_subscribe_to_own_order(db):
     assert service.can_subscribe(farmer.user, f"order:{order.id}") is True
 
 
+# Phase 25: the "delivery:"/"driver:" channels are gated off by default
+# (DRIVER_LOGISTICS_ENABLED=false) — these three tests need it on, unlike the
+# rest of this file which only touches "order:" channels.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_assigned_driver_can_subscribe_to_order_and_delivery_channel(db):
     order, _buyer, _farmer = _order(db)
     delivery_request = make_delivery_request(db, order, status=DeliveryRequestStatus.ASSIGNED)
@@ -63,6 +69,7 @@ def test_unassigned_driver_cannot_subscribe_to_delivery_channel(db):
     assert service.can_subscribe(unrelated_driver.user, f"delivery:{delivery_request.id}") is False
 
 
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_driver_channel_allows_only_the_driver_themselves(db):
     driver_a = make_available_driver(db)
     driver_b = make_available_driver(db)
@@ -71,6 +78,7 @@ def test_driver_channel_allows_only_the_driver_themselves(db):
     assert service.can_subscribe(driver_b.user, f"driver:{driver_a.id}") is False
 
 
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_admin_can_subscribe_to_any_order_or_driver_channel(db):
     order, _buyer, _farmer = _order(db)
     driver = make_available_driver(db)

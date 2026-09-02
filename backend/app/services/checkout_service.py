@@ -21,6 +21,7 @@ from app.core.exceptions import (
     CartEmptyError,
     DeliveryAddressRequiredError,
     DeliveryMethodNotSupportedError,
+    DriverLogisticsDisabledError,
     FarmerAddressNotFoundError,
     InvalidQuantityError,
     PriceChangedError,
@@ -172,6 +173,18 @@ class CheckoutService:
     def checkout(
         self, buyer: BuyerProfile, payload: CheckoutRequest, idempotency_key: str | None = None
     ) -> OrderGroup:
+        # Phase 25: this is the single choke point that keeps every order
+        # driver-free while DRIVER_LOGISTICS_ENABLED=false — reject the one
+        # delivery method that would create a DeliveryRequest/driver dispatch
+        # chain, before anything else in checkout runs. PICKUP and
+        # FARMER_DELIVERY (the seller delivers it themselves) are untouched;
+        # the buyer/seller marketplace flow never needs a driver.
+        if (
+            payload.delivery_method == DeliveryMethod.AGROSOTIB_DRIVER
+            and not get_settings().driver_logistics_enabled
+        ):
+            raise DriverLogisticsDisabledError("Driver delivery is not available")
+
         if idempotency_key:
             existing = self.order_groups.get_by_idempotency_key(buyer.id, idempotency_key)
             if existing is not None:

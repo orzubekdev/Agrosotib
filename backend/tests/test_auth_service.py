@@ -94,6 +94,10 @@ def test_select_role_buyer_creates_profile(auth: AuthService, db):
     assert profile.business_type == BusinessType.CAFE
 
 
+# Phase 25: SelectRoleRequest rejects DRIVER while the flag is off
+# (default) — this test is about the driver-profile-creation side effect,
+# so it needs the flag on to get past validation.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_select_role_driver_creates_profile(auth: AuthService, db):
     result = _verify(auth, "+998901000006")
     auth.select_role(

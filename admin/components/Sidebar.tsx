@@ -4,16 +4,19 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { clearTokens } from "@/lib/auth";
+import { isDriverLogisticsEnabled } from "@/lib/featureFlags";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/users", label: "Users" },
   { href: "/farmers", label: "Sellers" },
-  { href: "/drivers", label: "Drivers" },
+  // Phase 25 — hidden while driver/logistics is off; pages/routes stay in
+  // the codebase for when it's re-enabled (docs/PHASE_25_DRIVER_DORMANCY.md).
+  { href: "/drivers", label: "Drivers", driverOnly: true },
   { href: "/products", label: "Products" },
   { href: "/categories", label: "Categories" },
   { href: "/orders", label: "Orders" },
-  { href: "/deliveries", label: "Deliveries" },
+  { href: "/deliveries", label: "Deliveries", driverOnly: true },
   { href: "/payments", label: "Payments" },
   { href: "/refunds", label: "Refunds" },
   { href: "/payouts", label: "Payouts" },
@@ -45,7 +48,7 @@ export function Sidebar() {
         </span>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
-        {NAV.map((item) => {
+        {NAV.filter((item) => !item.driverOnly || isDriverLogisticsEnabled()).map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { ApiError, apiFetch } from "@/lib/api";
 import { setTokens } from "@/lib/auth";
+import { isDriverLogisticsEnabled } from "@/lib/featureFlags";
 import type { TokenResponse, UserRole } from "@/types/auth";
 import { BUSINESS_TYPE_LABELS } from "@/types/buyer";
 import type { BusinessType } from "@/types/buyer";
@@ -153,7 +154,11 @@ export default function LoginPage() {
         <form onSubmit={selectRole} className="flex flex-col gap-3">
           <p className="text-sm text-neutral-500">Siz kim sifatida ro'yxatdan o'tmoqchisiz?</p>
           <div className="flex gap-2">
-            {(["SELLER", "BUYER", "DRIVER"] as Role[]).map((r) => (
+            {(
+              isDriverLogisticsEnabled()
+                ? (["SELLER", "BUYER", "DRIVER"] as Role[])
+                : (["SELLER", "BUYER"] as Role[])
+            ).map((r) => (
               <button
                 type="button"
                 key={r}

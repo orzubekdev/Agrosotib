@@ -160,6 +160,9 @@ def test_logout_all_revokes_every_session(client, otp_recorder):
 
 
 def test_roles_endpoint_is_public_and_excludes_admin(client):
+    # Phase 25: DRIVER is excluded from the default (flag-off) response —
+    # see test_phase25_driver_dormancy.py for the flag-on/off coverage of
+    # this endpoint specifically.
     response = client.get("/api/v1/auth/roles")
     assert response.status_code == 200
-    assert set(response.json()["roles"]) == {"SELLER", "BUYER", "DRIVER"}
+    assert set(response.json()["roles"]) == {"SELLER", "BUYER"}

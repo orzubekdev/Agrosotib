@@ -36,6 +36,10 @@ def test_farmer_wallet_requires_farmer_role(client, db):
     assert response.status_code == 403
 
 
+# Phase 25: /driver/wallet 404s ahead of the role check when the flag is
+# off (default) — this test is specifically about the role check, so it
+# needs the flag on to reach it.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_driver_wallet_requires_driver_role(client, db):
     buyer = make_buyer(db)
     response = client.get("/api/v1/driver/wallet", headers=_auth_headers(buyer.user))

@@ -12,6 +12,18 @@ from app.schemas.base import ORMBase
 SELECTABLE_ROLES = (UserRole.SELLER, UserRole.BUYER, UserRole.DRIVER)
 
 
+def selectable_roles() -> tuple[UserRole, ...]:
+    """The roles a new signup may actually pick right now — SELECTABLE_ROLES
+    minus DRIVER while DRIVER_LOGISTICS_ENABLED=false (Phase 25). Imported
+    lazily to avoid a settings read at module-import time and to stay
+    correct if the setting is overridden per-test."""
+    from app.core.config import get_settings
+
+    if get_settings().driver_logistics_enabled:
+        return SELECTABLE_ROLES
+    return tuple(r for r in SELECTABLE_ROLES if r != UserRole.DRIVER)
+
+
 class SendOtpRequest(BaseModel):
     phone: str = Field(..., examples=["+998901234567"])
 
@@ -77,8 +89,9 @@ class SelectRoleRequest(BaseModel):
 
     @model_validator(mode="after")
     def role_must_be_selectable_and_profile_complete(self) -> "SelectRoleRequest":
-        if self.role not in SELECTABLE_ROLES:
-            raise ValueError("role must be one of SELLER, BUYER, DRIVER")
+        allowed = selectable_roles()
+        if self.role not in allowed:
+            raise ValueError(f"role must be one of {', '.join(r.value for r in allowed)}")
         if self.role is UserRole.SELLER and not self.business_name:
             raise ValueError("business_name is required for role=SELLER")
         if self.role is UserRole.BUYER and not (self.company_name and self.business_type):

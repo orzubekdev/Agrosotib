@@ -14,6 +14,7 @@ from app.core.database import get_db
 from app.core.dependencies import (
     get_current_driver_profile,
     require_approved_seller,
+    require_driver_logistics_enabled,
     require_permission,
 )
 from app.core.exceptions import PayoutRateLimitError
@@ -104,8 +105,10 @@ def list_farmer_payouts(
     summary="Request a payout from my available balance",
     responses={
         400: {"description": "INVALID_PAYOUT_AMOUNT/PAYOUT_AMOUNT_TOO_LOW/INSUFFICIENT_BALANCE"},
+        404: {"description": "DRIVER_LOGISTICS_DISABLED"},
         429: {"description": "PAYOUT_RATE_LIMIT"},
     },
+    dependencies=[Depends(require_driver_logistics_enabled)],
 )
 def request_driver_payout(
     payload: PayoutRequestCreate,
@@ -124,7 +127,12 @@ def request_driver_payout(
     return PayoutRead.model_validate(payout)
 
 
-@router.get("/driver/payouts", response_model=Page[PayoutRead], summary="My payout history")
+@router.get(
+    "/driver/payouts",
+    response_model=Page[PayoutRead],
+    summary="My payout history",
+    dependencies=[Depends(require_driver_logistics_enabled)],
+)
 def list_driver_payouts(
     status: PayoutStatus | None = None,
     date_from: date | None = None,

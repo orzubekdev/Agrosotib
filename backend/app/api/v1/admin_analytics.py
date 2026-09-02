@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import require_permission
+from app.core.dependencies import require_driver_logistics_enabled, require_permission
 from app.models.user import User
 from app.schemas.analytics import (
     AbandonedCartItem,
@@ -44,6 +44,11 @@ from app.services.metrics_dictionary_service import MetricsDictionaryService
 from app.services.report_service import ReportService
 
 router = APIRouter(prefix="/admin/analytics", tags=["admin"])
+
+# Phase 25 — this router mixes generic marketplace analytics with
+# driver/delivery-dispatch analytics; the latter get this dependency added
+# to their own decorator individually (see docs/PHASE_25_DRIVER_DORMANCY.md).
+_driver_gate = Depends(require_driver_logistics_enabled)
 
 _require_read = require_permission("analytics.read")
 _require_financial = require_permission("analytics.financial")
@@ -90,7 +95,12 @@ def users(
     return service.users(d_from, d_to)
 
 
-@router.get("/drivers", response_model=DriverAnalyticsRead, summary="Driver analytics")
+@router.get(
+    "/drivers",
+    response_model=DriverAnalyticsRead,
+    summary="Driver analytics",
+    dependencies=[_driver_gate],
+)
 def drivers(
     date_from: date | None = None,
     date_to: date | None = None,
@@ -128,7 +138,12 @@ def products(
     return service.products(d_from, d_to)
 
 
-@router.get("/logistics", response_model=LogisticsAnalyticsRead, summary="Logistics analytics")
+@router.get(
+    "/logistics",
+    response_model=LogisticsAnalyticsRead,
+    summary="Logistics analytics",
+    dependencies=[_driver_gate],
+)
 def logistics(
     date_from: date | None = None,
     date_to: date | None = None,
@@ -208,7 +223,10 @@ def revenue(
 
 
 @router.get(
-    "/deliveries", response_model=LogisticsAnalyticsRead, summary="Delivery metrics (alias)"
+    "/deliveries",
+    response_model=LogisticsAnalyticsRead,
+    summary="Delivery metrics (alias)",
+    dependencies=[_driver_gate],
 )
 def deliveries(
     date_from: date | None = None,
@@ -261,6 +279,7 @@ def categories(
     "/leaderboard/drivers",
     response_model=list[DriverLeaderboardItem],
     summary="Driver leaderboard (spec §58)",
+    dependencies=[_driver_gate],
 )
 def driver_leaderboard(
     date_from: date | None = None,
@@ -277,6 +296,7 @@ def driver_leaderboard(
     "/demand-supply",
     response_model=list[DemandSupplyItem],
     summary="Delivery demand vs. driver supply by region (spec §29-30)",
+    dependencies=[_driver_gate],
 )
 def demand_supply(
     date_from: date | None = None,
@@ -289,7 +309,10 @@ def demand_supply(
 
 
 @router.get(
-    "/heatmap", response_model=list[HeatmapCell], summary="Delivery density heatmap (spec §27)"
+    "/heatmap",
+    response_model=list[HeatmapCell],
+    summary="Delivery density heatmap (spec §27)",
+    dependencies=[_driver_gate],
 )
 def heatmap(
     date_from: date | None = None,
@@ -305,6 +328,7 @@ def heatmap(
     "/driver-supply-map",
     response_model=list[DriverSupplyPoint],
     summary="Live available-driver locations (spec §28) — admin/dispatch only",
+    dependencies=[_driver_gate],
 )
 def driver_supply_map(
     _admin: User = Depends(_require_read),
@@ -314,7 +338,10 @@ def driver_supply_map(
 
 
 @router.get(
-    "/dispatch", response_model=DispatchAnalyticsRead, summary="Dispatch analytics (spec §31-32)"
+    "/dispatch",
+    response_model=DispatchAnalyticsRead,
+    summary="Dispatch analytics (spec §31-32)",
+    dependencies=[_driver_gate],
 )
 def dispatch(
     date_from: date | None = None,
@@ -330,6 +357,7 @@ def dispatch(
     "/price-distribution",
     response_model=PriceDistributionRead,
     summary="Delivery price min/avg/median/max (spec §34)",
+    dependencies=[_driver_gate],
 )
 def price_distribution(
     date_from: date | None = None,
@@ -345,6 +373,7 @@ def price_distribution(
     "/distance-distribution",
     response_model=list[BucketItem],
     summary="Delivery distance buckets (spec §35)",
+    dependencies=[_driver_gate],
 )
 def distance_distribution(
     date_from: date | None = None,
@@ -360,6 +389,7 @@ def distance_distribution(
     "/time-distribution",
     response_model=list[BucketItem],
     summary="Delivery time buckets (spec §36)",
+    dependencies=[_driver_gate],
 )
 def time_distribution(
     date_from: date | None = None,

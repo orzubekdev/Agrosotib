@@ -4,6 +4,7 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+import pytest
 from sqlalchemy import select
 
 from app.core.config import get_settings
@@ -24,6 +25,11 @@ from tests.factories import (
     make_order,
     set_driver_location,
 )
+
+# Phase 25: this whole file exercises driver dispatch/outbox events, so it
+# opts into DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
 
 
 def _outbox_events_for(db, *, aggregate_id, event_type=None):

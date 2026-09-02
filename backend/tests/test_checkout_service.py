@@ -170,6 +170,10 @@ def test_stock_fully_consumed_flips_product_out_of_stock(db):
     assert product.status.name == "OUT_OF_STOCK"
 
 
+# Phase 25: AGROSOTIB_DRIVER checkout is gated off by default
+# (DRIVER_LOGISTICS_ENABLED=false) ahead of the address-requirement check
+# these two tests exercise, so both need the flag on.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_driver_delivery_without_address_is_rejected(db):
     buyer = make_buyer(db)
     farmer = _approved_farmer(db)
@@ -184,6 +188,7 @@ def test_driver_delivery_without_address_is_rejected(db):
         )
 
 
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_driver_delivery_creates_delivery_request(db):
     from app.models.delivery import DeliveryRequest
 

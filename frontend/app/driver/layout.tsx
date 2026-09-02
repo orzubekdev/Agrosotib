@@ -6,6 +6,7 @@ import { useEffect } from "react";
 
 import { NotificationBell } from "@/components/NotificationBell";
 import { clearTokens, isLoggedIn } from "@/lib/auth";
+import { isDriverLogisticsEnabled } from "@/lib/featureFlags";
 
 const NAV = [
   { href: "/driver/dashboard", label: "Dashboard" },
@@ -28,17 +29,28 @@ export default function DriverLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const driverLogisticsEnabled = isDriverLogisticsEnabled();
 
   useEffect(() => {
+    // Phase 25: the driver app isn't part of the public Optom.uz launch —
+    // this UI-side redirect is a convenience for anyone with an old
+    // driver-role session; the backend rejects every /driver/* API call
+    // regardless (see docs/PHASE_25_DRIVER_DORMANCY.md).
+    if (!driverLogisticsEnabled) {
+      router.replace("/");
+      return;
+    }
     if (!isLoggedIn()) {
       router.replace("/login");
     }
-  }, [router]);
+  }, [router, driverLogisticsEnabled]);
 
   function logout() {
     clearTokens();
     router.replace("/login");
   }
+
+  if (!driverLogisticsEnabled) return null;
 
   return (
     <div className="min-h-screen bg-neutral-50">

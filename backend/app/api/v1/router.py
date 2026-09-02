@@ -3,7 +3,7 @@
 Phase 6, orders in Phase 7, driver/logistics in Phase 8, ...).
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.api.v1.admin_alerts import router as admin_alerts_router
 from app.api.v1.admin_analytics import router as admin_analytics_router
@@ -101,6 +101,15 @@ from app.api.v1.wallets import router as wallets_router
 from app.api.v1.webhooks import router as webhooks_router
 from app.api.v1.withdrawals import router as withdrawals_router
 from app.api.v1.ws import router as ws_router
+from app.core.dependencies import require_driver_logistics_enabled
+
+# Phase 25 — applied to every router that is entirely about the driver/
+# delivery marketplace, so the whole thing 404s in one place when
+# DRIVER_LOGISTICS_ENABLED=false, without touching each endpoint. A handful
+# of driver-specific *endpoints* embedded inside otherwise-generic routers
+# (buyer_orders.py, payouts.py, wallets.py) apply this same dependency
+# individually instead — see docs/PHASE_25_DRIVER_DORMANCY.md.
+_driver_gate = [Depends(require_driver_logistics_enabled)]
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth_router)
@@ -118,14 +127,14 @@ api_router.include_router(buyer_checkout_router)
 api_router.include_router(buyer_orders_router)
 api_router.include_router(buyer_order_groups_router)
 api_router.include_router(farmer_orders_router)
-api_router.include_router(driver_router)
-api_router.include_router(driver_vehicles_router)
-api_router.include_router(driver_offers_router)
-api_router.include_router(driver_deliveries_router)
-api_router.include_router(driver_current_delivery_router)
-api_router.include_router(admin_drivers_router)
-api_router.include_router(admin_deliveries_router)
-api_router.include_router(admin_dispatch_router)
+api_router.include_router(driver_router, dependencies=_driver_gate)
+api_router.include_router(driver_vehicles_router, dependencies=_driver_gate)
+api_router.include_router(driver_offers_router, dependencies=_driver_gate)
+api_router.include_router(driver_deliveries_router, dependencies=_driver_gate)
+api_router.include_router(driver_current_delivery_router, dependencies=_driver_gate)
+api_router.include_router(admin_drivers_router, dependencies=_driver_gate)
+api_router.include_router(admin_deliveries_router, dependencies=_driver_gate)
+api_router.include_router(admin_dispatch_router, dependencies=_driver_gate)
 api_router.include_router(admin_pricing_router)
 api_router.include_router(ratings_router)
 api_router.include_router(notifications_router)
@@ -134,7 +143,10 @@ api_router.include_router(devices_router)
 api_router.include_router(events_router)
 api_router.include_router(admin_events_router)
 api_router.include_router(tracking_router)
-api_router.include_router(admin_realtime_router)
+# Phase 25: this admin dashboard is predominantly driver-dispatch monitoring
+# (drivers_online/drivers_busy/searching_deliveries) — gated as a whole
+# rather than reshaping AdminRealtimeSummaryRead for two generic fields.
+api_router.include_router(admin_realtime_router, dependencies=_driver_gate)
 api_router.include_router(webhooks_router)
 api_router.include_router(refunds_router)
 api_router.include_router(my_refunds_router)
@@ -192,7 +204,7 @@ api_router.include_router(admin_communication_router)
 # --- Phase 15: analytics, BI & business intelligence --------------------------
 api_router.include_router(admin_alerts_router)
 api_router.include_router(admin_scheduled_reports_router)
-api_router.include_router(driver_analytics_router)
+api_router.include_router(driver_analytics_router, dependencies=_driver_gate)
 api_router.include_router(farmer_analytics_router)
 api_router.include_router(buyer_analytics_router)
 

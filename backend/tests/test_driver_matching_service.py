@@ -4,6 +4,8 @@ tests #9-10, #13). DB required."""
 
 from decimal import Decimal
 
+import pytest
+
 from app.models.enums import DriverOfferStatus, VehicleType
 from app.services.driver_matching_service import DriverMatchingService
 from tests.factories import (
@@ -15,6 +17,11 @@ from tests.factories import (
     make_order,
     set_driver_location,
 )
+
+# Phase 25: this whole file exercises driver matching, so it opts into
+# DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
 
 
 def _order_with_delivery_request(db, **kwargs):

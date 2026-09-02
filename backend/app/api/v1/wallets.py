@@ -12,6 +12,7 @@ from app.core.dependencies import (
     get_current_driver_profile,
     require_active_buyer,
     require_approved_seller,
+    require_driver_logistics_enabled,
     require_permission,
 )
 from app.core.exceptions import WalletNotFoundError
@@ -44,7 +45,12 @@ def get_farmer_wallet(
     return WalletRead.model_validate(service.get_or_create(WalletOwnerType.FARMER, farmer.id))
 
 
-@router.get("/driver/wallet", response_model=WalletRead, summary="My wallet balance")
+@router.get(
+    "/driver/wallet",
+    response_model=WalletRead,
+    summary="My wallet balance",
+    dependencies=[Depends(require_driver_logistics_enabled)],
+)
 def get_driver_wallet(
     driver: DriverProfile = Depends(get_current_driver_profile),
     service: WalletService = Depends(get_wallet_service),

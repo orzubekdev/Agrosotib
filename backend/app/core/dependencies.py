@@ -9,6 +9,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.exceptions import (
     AccountDisabledError,
@@ -16,6 +17,7 @@ from app.core.exceptions import (
     AppError,
     BuyerNotFoundError,
     BuyerSuspendedError,
+    DriverLogisticsDisabledError,
     DriverNotApprovedError,
     DriverNotFoundError,
     DriverSuspendedError,
@@ -276,6 +278,20 @@ def require_permission(*codes: str) -> Callable[..., User]:
         return principal.user
 
     return dependency
+
+
+def require_driver_logistics_enabled() -> None:
+    """Phase 25 master gate — `Depends(require_driver_logistics_enabled)`,
+    applied either at `include_router(..., dependencies=[...])` for a
+    driver/delivery-only router, or directly on one endpoint's own
+    `dependencies=[...]` when it lives inside an otherwise-generic router
+    (e.g. buyer_orders.py's driver-location/retry-driver-search routes).
+    Takes no `user` param and needs no auth dependency of its own, so it
+    resolves (and can 404) before any role check — every caller, including
+    an unauthenticated one, sees the same 404 when the flag is off; see
+    docs/PHASE_25_DRIVER_DORMANCY.md."""
+    if not get_settings().driver_logistics_enabled:
+        raise DriverLogisticsDisabledError("Driver/logistics is not available")
 
 
 def require_admin_principal(*codes: str) -> Callable[..., AdminPrincipal]:

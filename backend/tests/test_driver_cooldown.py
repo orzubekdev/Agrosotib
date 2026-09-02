@@ -7,6 +7,8 @@ request (that exclusion already existed via
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+import pytest
+
 from app.core.config import get_settings
 from app.models.enums import DriverOfferStatus, RejectionReason
 from app.schemas.delivery import OfferRejectRequest
@@ -22,6 +24,11 @@ from tests.factories import (
     make_farmer,
     make_order,
 )
+
+# Phase 25: this whole file exercises driver offer matching/cooldown, so it
+# opts into DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
 
 
 def _setup(db, **delivery_kwargs):

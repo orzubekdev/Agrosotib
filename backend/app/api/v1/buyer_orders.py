@@ -11,7 +11,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.dependencies import require_active_buyer, require_buyer
+from app.core.dependencies import (
+    require_active_buyer,
+    require_buyer,
+    require_driver_logistics_enabled,
+)
 from app.core.exceptions import OrderGroupNotFoundError, PaymentRateLimitError
 from app.core.redis import get_redis
 from app.models.buyer import BuyerProfile
@@ -108,7 +112,8 @@ def get_order(
         "Only returns data while a driver is assigned and the delivery is still in progress "
         "(spec §46) — null once delivered/cancelled, so there's nothing left to poll."
     ),
-    responses={404: {"description": "ORDER_NOT_FOUND"}},
+    responses={404: {"description": "ORDER_NOT_FOUND or DRIVER_LOGISTICS_DISABLED"}},
+    dependencies=[Depends(require_driver_logistics_enabled)],
 )
 def get_driver_location(
     order_id: uuid.UUID,
@@ -156,7 +161,8 @@ def get_driver_location(
     "/{order_id}/price-breakdown",
     response_model=DeliveryRequestRead | None,
     summary="Delivery price breakdown for an order (spec §95)",
-    responses={404: {"description": "ORDER_NOT_FOUND"}},
+    responses={404: {"description": "ORDER_NOT_FOUND or DRIVER_LOGISTICS_DISABLED"}},
+    dependencies=[Depends(require_driver_logistics_enabled)],
 )
 def get_price_breakdown(
     order_id: uuid.UUID,
@@ -198,8 +204,9 @@ def cancel_order(
     responses={
         400: {"description": "DELIVERY_SEARCH_NOT_FAILED"},
         403: {"description": "FORBIDDEN or BUYER_SUSPENDED"},
-        404: {"description": "ORDER_NOT_FOUND"},
+        404: {"description": "ORDER_NOT_FOUND or DRIVER_LOGISTICS_DISABLED"},
     },
+    dependencies=[Depends(require_driver_logistics_enabled)],
 )
 def retry_driver_search(
     order_id: uuid.UUID,

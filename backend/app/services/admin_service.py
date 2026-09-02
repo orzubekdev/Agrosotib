@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.exceptions import UserNotFoundError
 from app.models.enums import UserAccountStatus, UserRole
 from app.models.user import User
@@ -48,6 +49,10 @@ class AdminService:
         today = datetime.now(UTC).date()
         daily = self.analytics.daily_order_stats(today, today).get(today, {"orders": 0, "gmv": 0.0})
         revenue = self.analytics.platform_revenue(today, today)
+        # Phase 25: the driver/delivery dispatch figures stay at 0 while
+        # DRIVER_LOGISTICS_ENABLED=false — nothing can dispatch, so there's
+        # nothing live to report (docs/PHASE_25_DRIVER_DORMANCY.md).
+        driver_logistics_enabled = get_settings().driver_logistics_enabled
 
         return AdminDashboardRead(
             total_users=self.dashboard_repo.total_users(),
@@ -55,11 +60,17 @@ class AdminService:
             total_buyers=self.dashboard_repo.total_by_role(UserRole.BUYER),
             total_drivers=self.dashboard_repo.total_by_role(UserRole.DRIVER),
             today_orders=daily.get("orders", 0),
-            today_deliveries=self.dashboard_repo.today_delivery_count(today),
+            today_deliveries=(
+                self.dashboard_repo.today_delivery_count(today) if driver_logistics_enabled else 0
+            ),
             today_gmv=daily.get("gmv", 0.0),
             today_revenue=float(revenue),
-            active_drivers=self.dashboard_repo.active_drivers(),
-            active_deliveries=self.dashboard_repo.active_deliveries(),
+            active_drivers=(
+                self.dashboard_repo.active_drivers() if driver_logistics_enabled else 0
+            ),
+            active_deliveries=(
+                self.dashboard_repo.active_deliveries() if driver_logistics_enabled else 0
+            ),
             pending_orders=self.dashboard_repo.pending_orders(),
             pending_payments=self.dashboard_repo.pending_payments(),
             pending_refunds=self.dashboard_repo.pending_refunds(),
@@ -112,6 +123,9 @@ class AdminService:
         return user
 
     def search(self, q: str) -> AdminSearchResult:
+        # Phase 25: no driver results while driver/logistics is off — there's
+        # no live driver surface left for a search hit to lead an admin to.
+        driver_logistics_enabled = get_settings().driver_logistics_enabled
         return AdminSearchResult(
             users=[
                 SearchUserItem(id=u.id, full_name=u.full_name, phone=u.phone, role=u.role)
@@ -129,10 +143,14 @@ class AdminService:
                 SearchFarmerItem(id=f.id, business_name=f.business_name)
                 for f in self.search_repo.search_farmers(q)
             ],
-            drivers=[
-                SearchDriverItem(id=d.id, full_name=d.user.full_name, phone=d.user.phone)
-                for d in self.search_repo.search_drivers(q)
-            ],
+            drivers=(
+                [
+                    SearchDriverItem(id=d.id, full_name=d.user.full_name, phone=d.user.phone)
+                    for d in self.search_repo.search_drivers(q)
+                ]
+                if driver_logistics_enabled
+                else []
+            ),
             payments=[
                 SearchPaymentItem(
                     id=p.id,

@@ -276,6 +276,16 @@ class PaymentNotRetryableError(AppError):
     code = "PAYMENT_NOT_RETRYABLE"
 
 
+class DriverLogisticsDisabledError(AppError):
+    """The whole driver/delivery marketplace is off (Phase 25 —
+    DRIVER_LOGISTICS_ENABLED=false). 404, not 403: an unauthenticated caller,
+    a buyer, a seller, and an admin all get exactly this response — the
+    route isn't "forbidden," it isn't live yet."""
+
+    status_code = 404
+    code = "DRIVER_LOGISTICS_DISABLED"
+
+
 class DriverNotFoundError(AppError):
     status_code = 404
     code = "DRIVER_NOT_FOUND"

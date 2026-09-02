@@ -57,12 +57,17 @@ def test_unrelated_buyer_cannot_see_order_events(client, db):
     assert response.status_code == 403
 
 
+# Phase 25: /admin/realtime is a driver-dispatch monitoring dashboard, gated
+# off by default (DRIVER_LOGISTICS_ENABLED=false) — these two tests need the
+# flag on to reach the endpoint at all.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_admin_realtime_requires_admin_role(client, db):
     buyer = make_buyer(db)
     response = client.get("/api/v1/admin/realtime", headers=_auth_headers(buyer.user))
     assert response.status_code == 403
 
 
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_admin_realtime_summary_shape(client, db):
     admin = make_user(db, UserRole.ADMIN)
     response = client.get("/api/v1/admin/realtime", headers=_auth_headers(admin))
