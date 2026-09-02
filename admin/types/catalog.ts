@@ -52,5 +52,6 @@ export interface AdminProductRead {
   price: number;
   farmer_id: string;
   farmer_business_name: string;
+  attributes: Record<string, string> | null;
   created_at: string;
 }

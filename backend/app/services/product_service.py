@@ -127,6 +127,7 @@ class ProductService:
             expiry_date=payload.expiry_date,
             quality_grade=payload.quality_grade,
             origin_region=origin_region,
+            attributes=payload.attributes,
             sku=sku,
             delivery_available=payload.delivery_available,
             pickup_available=payload.pickup_available,
@@ -244,6 +245,8 @@ class ProductService:
             product.quality_grade = payload.quality_grade
         if payload.origin_region is not None:
             product.origin_region = payload.origin_region
+        if payload.attributes is not None:
+            product.attributes = payload.attributes
         if payload.delivery_available is not None:
             product.delivery_available = payload.delivery_available
         if payload.pickup_available is not None:

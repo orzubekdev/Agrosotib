@@ -4,6 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ApiError, apiFetch } from "@/lib/api";
+import {
+  type AttributeRow,
+  ProductAttributesEditor,
+  rowsToAttributes,
+} from "@/components/ProductAttributesEditor";
 import type { Farm } from "@/types/farmer";
 import type { Category, FarmerProduct } from "@/types/product";
 
@@ -21,6 +26,7 @@ export default function NewProductPage() {
   const [availableQuantity, setAvailableQuantity] = useState("");
   const [minimumOrderQuantity, setMinimumOrderQuantity] = useState("");
   const [harvestDate, setHarvestDate] = useState("");
+  const [attributeRows, setAttributeRows] = useState<AttributeRow[]>([]);
   const [deliveryAvailable, setDeliveryAvailable] = useState(true);
   const [pickupAvailable, setPickupAvailable] = useState(true);
 
@@ -52,6 +58,7 @@ export default function NewProductPage() {
           available_quantity: Number(availableQuantity),
           minimum_order_quantity: Number(minimumOrderQuantity),
           harvest_date: harvestDate || null,
+          attributes: rowsToAttributes(attributeRows),
           delivery_available: deliveryAvailable,
           pickup_available: pickupAvailable,
         },
@@ -191,6 +198,8 @@ export default function NewProductPage() {
             onChange={(e) => setHarvestDate(e.target.value)}
           />
         </label>
+
+        <ProductAttributesEditor rows={attributeRows} onChange={setAttributeRows} />
 
         <div className="flex gap-4">
           <label className="flex items-center gap-2 text-sm">
