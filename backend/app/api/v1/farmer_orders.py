@@ -8,9 +8,9 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_farmer_profile
+from app.core.dependencies import get_current_seller_profile
 from app.models.enums import OrderStatus
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.schemas.order import (
     FarmerOrderListItem,
     FarmerOrderRead,
@@ -34,7 +34,7 @@ def list_orders(
     date_to: date | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: OrderService = Depends(get_order_service),
 ) -> Page[FarmerOrderListItem]:
     return service.list_farmer_orders(
@@ -50,7 +50,7 @@ def list_orders(
 )
 def get_order(
     order_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: OrderService = Depends(get_order_service),
 ) -> FarmerOrderRead:
     return service.get_farmer_order(farmer, order_id)
@@ -69,7 +69,7 @@ def get_order(
 )
 def accept_order(
     order_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: OrderService = Depends(get_order_service),
 ) -> FarmerOrderRead:
     return service.accept_order(farmer, order_id)
@@ -89,7 +89,7 @@ def accept_order(
 def reject_order(
     order_id: uuid.UUID,
     payload: OrderRejectRequest,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: OrderService = Depends(get_order_service),
 ) -> FarmerOrderRead:
     return service.reject_order(farmer, order_id, payload)
@@ -107,7 +107,7 @@ def reject_order(
 )
 def mark_preparing(
     order_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: OrderService = Depends(get_order_service),
 ) -> FarmerOrderRead:
     return service.mark_preparing(farmer, order_id)
@@ -131,7 +131,7 @@ def mark_preparing(
 )
 def mark_ready(
     order_id: uuid.UUID,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: OrderService = Depends(get_order_service),
 ) -> FarmerOrderRead:
     return service.mark_ready(farmer, order_id)
@@ -160,7 +160,7 @@ def mark_ready(
 def complete_pickup(
     order_id: uuid.UUID,
     payload: PickupCodeConfirmRequest,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: OrderService = Depends(get_order_service),
 ) -> FarmerOrderRead:
     return service.complete_pickup(farmer, order_id, pickup_code=payload.pickup_code)

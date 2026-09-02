@@ -4,8 +4,15 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from app.repositories.driver_repository import DriverLocationHistoryRepository
 from tests.factories import make_available_driver, make_driver_location_history
+
+# Phase 25: this whole file exercises driver location tracking, so it opts
+# into DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
 
 
 def test_record_stores_a_breadcrumb(db):

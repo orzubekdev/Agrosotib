@@ -30,7 +30,7 @@ from app.models.enums import (
     OtpUseCase,
     UserRole,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.repositories.auth_repository import RefreshTokenRepository
@@ -210,8 +210,8 @@ class AuthService:
         if payload.full_name:
             user.full_name = payload.full_name
 
-        if payload.role == UserRole.FARMER:
-            farmer = FarmerProfile(user_id=user.id, business_name=payload.business_name)
+        if payload.role == UserRole.SELLER:
+            farmer = SellerProfile(user_id=user.id, business_name=payload.business_name)
             self.db.add(farmer)
             self.db.flush()
             self.analytics.track(

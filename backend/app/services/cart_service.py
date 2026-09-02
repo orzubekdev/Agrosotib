@@ -225,8 +225,8 @@ class CartService:
                     CartValidationIssue(
                         cart_item_id=item.id,
                         product_id=product.id,
-                        code="FARMER_NOT_APPROVED",
-                        message=f"{farmer.business_name} is not an approved farmer",
+                        code="SELLER_NOT_APPROVED",
+                        message=f"{farmer.business_name} is not an approved seller",
                     )
                 )
             if farmer.status == FarmerStatus.SUSPENDED:
@@ -234,7 +234,7 @@ class CartService:
                     CartValidationIssue(
                         cart_item_id=item.id,
                         product_id=product.id,
-                        code="FARMER_SUSPENDED",
+                        code="SELLER_SUSPENDED",
                         message=f"{farmer.business_name} is currently suspended",
                     )
                 )

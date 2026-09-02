@@ -13,7 +13,7 @@ from app.core.exceptions import (
 from app.models.buyer import BuyerProfile
 from app.models.driver import DriverProfile
 from app.models.enums import BusinessType, UserRole
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.refresh_token import RefreshToken
 from app.schemas.auth import SelectRoleRequest
 from app.services.auth_service import AuthService
@@ -69,15 +69,15 @@ def test_disabled_user_cannot_login(auth: AuthService, db):
 def test_select_role_farmer_creates_profile(auth: AuthService, db):
     result = _verify(auth, "+998901000004")
     auth.select_role(
-        result.user, SelectRoleRequest(role=UserRole.FARMER, business_name="Test Farm")
+        result.user, SelectRoleRequest(role=UserRole.SELLER, business_name="Test Farm")
     )
 
     profile = db.scalars(
-        select(FarmerProfile).where(FarmerProfile.user_id == result.user.id)
+        select(SellerProfile).where(SellerProfile.user_id == result.user.id)
     ).first()
     assert profile is not None
     assert profile.business_name == "Test Farm"
-    assert result.user.role == UserRole.FARMER
+    assert result.user.role == UserRole.SELLER
 
 
 def test_select_role_buyer_creates_profile(auth: AuthService, db):
@@ -94,6 +94,10 @@ def test_select_role_buyer_creates_profile(auth: AuthService, db):
     assert profile.business_type == BusinessType.CAFE
 
 
+# Phase 25: SelectRoleRequest rejects DRIVER while the flag is off
+# (default) — this test is about the driver-profile-creation side effect,
+# so it needs the flag on to get past validation.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_select_role_driver_creates_profile(auth: AuthService, db):
     result = _verify(auth, "+998901000006")
     auth.select_role(
@@ -114,7 +118,7 @@ def test_select_role_twice_is_rejected(auth: AuthService):
     )
 
     with pytest.raises(InvalidRoleError):
-        auth.select_role(result.user, SelectRoleRequest(role=UserRole.FARMER, business_name="B"))
+        auth.select_role(result.user, SelectRoleRequest(role=UserRole.SELLER, business_name="B"))
 
 
 def test_admin_role_cannot_be_self_selected():

@@ -72,3 +72,16 @@ def fake_redis() -> Iterator[fakeredis.FakeRedis]:
     client = fakeredis.FakeRedis(decode_responses=True)
     yield client
     client.close()
+
+
+@pytest.fixture
+def driver_logistics_enabled(monkeypatch) -> None:
+    """Phase 25 — DRIVER_LOGISTICS_ENABLED defaults to False (see
+    app/core/config.py), so every driver/delivery test needs this to
+    exercise the still-fully-functional, just-gated-off driver system.
+    A whole test *file* that's entirely about driver/delivery opts in once
+    via `pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")`
+    at module level; a file that mixes driver and non-driver tests requests
+    it per-test instead."""
+    get_settings.cache_clear()
+    monkeypatch.setattr(get_settings(), "driver_logistics_enabled", True)

@@ -1,6 +1,7 @@
 import enum
 import uuid
 from datetime import date, datetime
+from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -88,6 +89,11 @@ class ProductCreate(BaseModel):
     # (ProductService._default_origin_region) — an explicit override here
     # skips that default.
     origin_region: str | None = Field(None, max_length=100)
+    # Phase 24 — generic, category-agnostic specs (brand/RAM/storage,
+    # material/size/color, grade/weight, ...). `dict[str, Any]` is enough to
+    # reject a non-object payload (a bare list/string/number fails Pydantic's
+    # dict coercion) without a bespoke attribute-definition/validation engine.
+    attributes: dict[str, Any] | None = None
     delivery_available: bool = True
     pickup_available: bool = True
     # The farmer's *request* — actually honored only if they're
@@ -128,6 +134,7 @@ class ProductUpdate(BaseModel):
     expiry_date: date | None = None
     quality_grade: QualityGrade | None = None
     origin_region: str | None = Field(None, max_length=100)
+    attributes: dict[str, Any] | None = None
     delivery_available: bool | None = None
     pickup_available: bool | None = None
 
@@ -208,6 +215,7 @@ class FarmerProductRead(ORMBase):
     expiry_date: date | None
     quality_grade: QualityGrade | None
     origin_region: str | None
+    attributes: dict[str, Any] | None
     sku: str | None
     delivery_available: bool
     pickup_available: bool
@@ -258,6 +266,7 @@ class ProductDetailRead(BaseModel):
     expiry_date: date | None
     quality_grade: QualityGrade | None
     origin_region: str | None
+    attributes: dict[str, Any] | None
     sku: str | None
     delivery_available: bool
     pickup_available: bool
@@ -365,4 +374,5 @@ class AdminProductRead(BaseModel):
     price: float
     farmer_id: uuid.UUID
     farmer_business_name: str
+    attributes: dict[str, Any] | None
     created_at: datetime

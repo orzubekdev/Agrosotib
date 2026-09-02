@@ -12,6 +12,7 @@ import {
 } from "recharts";
 
 import { StatCard } from "@/components/StatCard";
+import { isDriverLogisticsEnabled } from "@/lib/featureFlags";
 import { apiFetch } from "@/lib/api";
 import type {
   DriverAnalytics,
@@ -42,16 +43,16 @@ type Tab =
   | "leaderboard"
   | "cohort";
 
-const TABS: { key: Tab; label: string }[] = [
+const TABS: { key: Tab; label: string; driverOnly?: boolean }[] = [
   { key: "overview", label: "Umumiy ko'rinish" },
   { key: "sales", label: "Savdo" },
   { key: "users", label: "Foydalanuvchilar" },
-  { key: "drivers", label: "Haydovchilar" },
-  { key: "farmers", label: "Fermerlar" },
+  { key: "drivers", label: "Haydovchilar", driverOnly: true },
+  { key: "farmers", label: "Sotuvchilar" },
   { key: "products", label: "Mahsulotlar" },
-  { key: "logistics", label: "Logistika" },
+  { key: "logistics", label: "Logistika", driverOnly: true },
   { key: "regions", label: "Hududlar" },
-  { key: "leaderboard", label: "Reyting" },
+  { key: "leaderboard", label: "Reyting", driverOnly: true },
   { key: "funnel", label: "Voronka" },
   { key: "retention", label: "Ushlab qolish" },
   { key: "cohort", label: "Oylik kohort" },
@@ -174,7 +175,7 @@ export default function AnalyticsPage() {
       <h1 className="text-xl font-bold">Analitika</h1>
 
       <div className="flex flex-wrap gap-2 border-b">
-        {TABS.map((t) => (
+        {TABS.filter((t) => !t.driverOnly || isDriverLogisticsEnabled()).map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
@@ -242,7 +243,9 @@ export default function AnalyticsPage() {
             />
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <StatCard label="Faol haydovchilar" value={overview.active_drivers} />
+            {isDriverLogisticsEnabled() && (
+              <StatCard label="Faol haydovchilar" value={overview.active_drivers} />
+            )}
             <StatCard label="Yangi fermerlar" value={overview.active_farmers} />
             <StatCard label="Yangi xaridorlar" value={overview.active_buyers} />
           </div>
@@ -314,7 +317,7 @@ export default function AnalyticsPage() {
                 <th className="px-4 py-2">GMV</th>
                 <th className="px-4 py-2">Daromad</th>
                 <th className="px-4 py-2">Yetkazishlar</th>
-                <th className="px-4 py-2">Fermerlar</th>
+                <th className="px-4 py-2">Sotuvchilar</th>
                 <th className="px-4 py-2">Haydovchilar</th>
               </tr>
             </thead>

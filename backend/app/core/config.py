@@ -378,6 +378,20 @@ class Settings(BaseSettings):
     # Defense-in-depth only — signature verification is the real gate.
     webhook_rate_limit_per_minute: int = 120  # spec §50
 
+    # --- Phase 25: driver/logistics dormancy --------------------------------
+    # Master switch for the entire driver/delivery marketplace (Phases 8, 9,
+    # 13, 16 worth of code — driver registration, offers, dispatch, live
+    # tracking, driver payouts). Optom.uz launches as a buyer<->seller
+    # marketplace only; nothing here is deleted, only gated off, so setting
+    # this to true later re-activates the existing system without a rebuild
+    # (see docs/PHASE_25_DRIVER_DORMANCY.md). Defaults to false everywhere,
+    # including local/dev, unless an operator explicitly opts in via the
+    # DRIVER_LOGISTICS_ENABLED env var — not to be confused with the
+    # unrelated, DB-backed per-flag system in app/services/feature_flags.py
+    # (SMART_DISPATCH/DYNAMIC_PRICING/...), which only matters once this
+    # master switch is already on.
+    driver_logistics_enabled: bool = False
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

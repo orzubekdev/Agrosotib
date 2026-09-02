@@ -63,7 +63,7 @@ class Quote(UUIDMixin, Base):
     )
     farmer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("farmer_profiles.id", ondelete="CASCADE"),
+        ForeignKey("seller_profiles.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -85,4 +85,4 @@ class Quote(UUIDMixin, Base):
     )
 
     rfq: Mapped["Rfq"] = relationship(back_populates="quotes")
-    farmer: Mapped["FarmerProfile"] = relationship()
+    farmer: Mapped["SellerProfile"] = relationship()

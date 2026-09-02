@@ -276,6 +276,22 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
+      {product.attributes && Object.keys(product.attributes).length > 0 && (
+        <div className="mt-10">
+          <h2 className="mb-3 text-lg font-bold">Xususiyatlar</h2>
+          <table className="w-full max-w-md overflow-hidden rounded-lg border bg-white text-sm">
+            <tbody>
+              {Object.entries(product.attributes).map(([key, value]) => (
+                <tr key={key} className="border-b last:border-b-0">
+                  <td className="w-1/2 bg-neutral-50 px-3 py-2 text-neutral-500">{key}</td>
+                  <td className="px-3 py-2">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       <div className="mt-10">
         <h2 className="mb-3 text-lg font-bold">Sharhlar ({reviews.length})</h2>
         {reviews.length === 0 ? (

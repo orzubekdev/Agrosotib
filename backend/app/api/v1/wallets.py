@@ -11,14 +11,15 @@ from app.core.database import get_db
 from app.core.dependencies import (
     get_current_driver_profile,
     require_active_buyer,
-    require_approved_farmer,
+    require_approved_seller,
+    require_driver_logistics_enabled,
     require_permission,
 )
 from app.core.exceptions import WalletNotFoundError
 from app.models.buyer import BuyerProfile
 from app.models.driver import DriverProfile
 from app.models.enums import WalletOwnerType
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.user import User
 from app.models.wallet import Wallet
 from app.repositories.wallet_repository import WalletRepository
@@ -38,13 +39,18 @@ def get_wallet_service(db: Session = Depends(get_db)) -> WalletService:
 
 @router.get("/farmer/wallet", response_model=WalletRead, summary="My wallet balance")
 def get_farmer_wallet(
-    farmer: FarmerProfile = Depends(require_approved_farmer),
+    farmer: SellerProfile = Depends(require_approved_seller),
     service: WalletService = Depends(get_wallet_service),
 ) -> WalletRead:
     return WalletRead.model_validate(service.get_or_create(WalletOwnerType.FARMER, farmer.id))
 
 
-@router.get("/driver/wallet", response_model=WalletRead, summary="My wallet balance")
+@router.get(
+    "/driver/wallet",
+    response_model=WalletRead,
+    summary="My wallet balance",
+    dependencies=[Depends(require_driver_logistics_enabled)],
+)
 def get_driver_wallet(
     driver: DriverProfile = Depends(get_current_driver_profile),
     service: WalletService = Depends(get_wallet_service),

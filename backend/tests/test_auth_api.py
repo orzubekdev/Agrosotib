@@ -103,14 +103,14 @@ def test_select_role_then_me_reflects_it(client, otp_recorder):
 
     response = client.post(
         "/api/v1/auth/select-role",
-        json={"role": "FARMER", "business_name": "Farm LLC"},
+        json={"role": "SELLER", "business_name": "Farm LLC"},
         headers=headers,
     )
     assert response.status_code == 200, response.text
-    assert response.json()["role"] == "FARMER"
+    assert response.json()["role"] == "SELLER"
 
     me = client.get("/api/v1/auth/me", headers=headers)
-    assert me.json()["role"] == "FARMER"
+    assert me.json()["role"] == "SELLER"
 
 
 def test_select_role_admin_is_rejected(client, otp_recorder):
@@ -160,6 +160,9 @@ def test_logout_all_revokes_every_session(client, otp_recorder):
 
 
 def test_roles_endpoint_is_public_and_excludes_admin(client):
+    # Phase 25: DRIVER is excluded from the default (flag-off) response —
+    # see test_phase25_driver_dormancy.py for the flag-on/off coverage of
+    # this endpoint specifically.
     response = client.get("/api/v1/auth/roles")
     assert response.status_code == 200
-    assert set(response.json()["roles"]) == {"FARMER", "BUYER", "DRIVER"}
+    assert set(response.json()["roles"]) == {"SELLER", "BUYER"}

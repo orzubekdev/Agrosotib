@@ -1,6 +1,6 @@
 """require_active_buyer() branching — exercised directly with a stand-in
 BuyerProfile, no FastAPI request cycle or DB needed (mirrors
-tests/test_require_approved_farmer.py from Phase 4)."""
+tests/test_require_approved_seller.py from Phase 4)."""
 
 from types import SimpleNamespace
 

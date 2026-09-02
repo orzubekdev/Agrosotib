@@ -20,7 +20,7 @@ from app.models.enums import WalletBalanceField, WalletOwnerType
 
 class Wallet(UUIDMixin, TimestampMixin, Base):
     """One wallet per (owner_type, owner_id) — `owner_id` is the
-    `farmer_profiles.id`/`driver_profiles.id` (not `user_id`, matching every
+    `seller_profiles.id`/`driver_profiles.id` (not `user_id`, matching every
     other earnings-facing table in this schema), or NULL for the single
     PLATFORM wallet. `available_balance` is what a payout can actually draw
     down; `pending_balance` is earnings not yet released (Phase 10 spec

@@ -7,7 +7,7 @@ from app.models.enums import FarmerStatus, VerificationStatus
 from app.schemas.base import ORMBase
 
 
-class FarmerProfileUpdate(BaseModel):
+class SellerProfileUpdate(BaseModel):
     """Phone is deliberately absent — it belongs to the user's auth identity,
     not the business profile, and is never editable here (Phase 4 spec §3)."""
 
@@ -24,7 +24,7 @@ class FarmerProfileUpdate(BaseModel):
         return v
 
 
-class FarmerProfileRead(ORMBase):
+class SellerProfileRead(ORMBase):
     id: uuid.UUID
     user_id: uuid.UUID
     business_name: str
@@ -39,7 +39,7 @@ class FarmerProfileRead(ORMBase):
     updated_at: datetime
 
 
-class FarmerDashboardResponse(BaseModel):
+class SellerDashboardResponse(BaseModel):
     total_products: int
     active_products: int
     total_orders: int
@@ -51,7 +51,7 @@ class FarmerDashboardResponse(BaseModel):
     profile_completion_percentage: int
 
 
-class PublicFarmerProfileRead(BaseModel):
+class PublicSellerProfileRead(BaseModel):
     """Buyer-facing profile — no phone, no exact coordinates, no financials
     (Phase 12 spec §13 adds total_products/total_completed_orders as trust
     signals alongside the existing rating)."""
@@ -72,7 +72,7 @@ class PublicFarmerProfileRead(BaseModel):
 # --- Admin -----------------------------------------------------------------
 
 
-class AdminFarmerRead(ORMBase):
+class AdminSellerRead(ORMBase):
     id: uuid.UUID
     user_id: uuid.UUID
     business_name: str
@@ -88,7 +88,7 @@ class AdminFarmerRead(ORMBase):
     updated_at: datetime
 
 
-class FarmerVerificationUpdate(BaseModel):
+class SellerVerificationUpdate(BaseModel):
     status: VerificationStatus
     note: str | None = Field(None, max_length=500)
 
@@ -100,12 +100,12 @@ class FarmerVerificationUpdate(BaseModel):
         return v
 
 
-class FarmerStatusUpdate(BaseModel):
+class SellerAccountStatusUpdate(BaseModel):
     status: FarmerStatus
     note: str | None = Field(None, max_length=500)
 
 
-class FarmerListFilters(BaseModel):
+class SellerListFilters(BaseModel):
     verification_status: VerificationStatus | None = None
     status: FarmerStatus | None = None
     min_rating: float | None = Field(None, ge=0, le=5)

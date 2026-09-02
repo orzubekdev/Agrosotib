@@ -7,6 +7,8 @@ started setting OFFER_SENT, had the race guard not been widened)."""
 
 from decimal import Decimal
 
+import pytest
+
 from app.core.exceptions import DeliveryAlreadyAssignedError, PriceFrozenError
 from app.models.enums import DeliveryRequestStatus, DriverOfferStatus, RejectionReason
 from app.schemas.delivery import OfferRejectRequest
@@ -23,6 +25,11 @@ from tests.factories import (
     make_order,
     set_driver_location,
 )
+
+# Phase 25: this whole file exercises smart dispatch, so it opts into
+# DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
 
 
 def _order_with_delivery_request(db, **kwargs):

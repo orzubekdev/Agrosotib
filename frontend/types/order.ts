@@ -48,14 +48,14 @@ export type PaymentStatus =
 
 export const DELIVERY_METHOD_LABELS: Record<DeliveryMethod, string> = {
   PICKUP: "Olib ketish",
-  FARMER_DELIVERY: "Fermer yetkazib beradi",
+  FARMER_DELIVERY: "Sotuvchi yetkazib beradi",
   AGROSOTIB_DRIVER: "Kuryer orqali",
 };
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: "Kutilmoqda",
   CONFIRMED: "Tasdiqlangan",
-  FARMER_ACCEPTED: "Fermer qabul qildi",
+  FARMER_ACCEPTED: "Sotuvchi qabul qildi",
   PREPARING: "Tayyorlanmoqda",
   READY_FOR_PICKUP: "Tayyor",
   DRIVER_SEARCHING: "Haydovchi qidirilmoqda",
@@ -78,12 +78,12 @@ export const ORDER_GROUP_STATUS_LABELS: Record<OrderGroupStatus, string> = {
 
 export const CANCELLATION_REASON_LABELS: Record<CancellationReason, string> = {
   CUSTOMER_CHANGED_MIND: "Fikrim o'zgardi",
-  FARMER_REQUEST: "Fermer so'rovi",
+  FARMER_REQUEST: "Sotuvchi so'rovi",
   PRODUCT_UNAVAILABLE: "Mahsulot mavjud emas",
   DELIVERY_PROBLEM: "Yetkazib berish muammosi",
   PAYMENT_FAILED: "To'lov muvaffaqiyatsiz bo'ldi",
   TOO_LARGE: "Buyurtma hajmi juda katta",
-  FARMER_BUSY: "Fermer band",
+  FARMER_BUSY: "Sotuvchi band",
   PRICE_ERROR: "Narxda xatolik",
   OTHER: "Boshqa sabab",
 };

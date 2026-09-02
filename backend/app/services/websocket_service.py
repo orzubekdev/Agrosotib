@@ -15,6 +15,7 @@ import uuid
 
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.models.conversation import ConversationParticipant
 from app.models.enums import UserRole
 from app.models.user import User
@@ -23,6 +24,12 @@ from app.repositories.driver_repository import DriverProfileRepository
 from app.repositories.order_repository import OrderRepository
 
 _VALID_KINDS = frozenset({"user", "order", "delivery", "driver", "conversation"})
+# Phase 25 — no live delivery/driver ever exists while the feature is off (no
+# order can reach a driver-dispatch state, see CheckoutService.checkout), so
+# these channels would already deny everyone in practice; this just makes
+# that explicit and skips the DB lookups that would otherwise run on every
+# subscribe attempt.
+_DRIVER_LOGISTICS_KINDS = frozenset({"delivery", "driver"})
 
 
 class WebSocketService:
@@ -37,6 +44,8 @@ class WebSocketService:
             return False
         kind, raw_id = channel.split(":", 1)
         if kind not in _VALID_KINDS:
+            return False
+        if kind in _DRIVER_LOGISTICS_KINDS and not get_settings().driver_logistics_enabled:
             return False
         try:
             target_id = uuid.UUID(raw_id)

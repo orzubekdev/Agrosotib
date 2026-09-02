@@ -29,7 +29,7 @@ def get_favorite_service(db: Session = Depends(get_db)) -> FavoriteService:
     description="Idempotent — favoriting an already-favorited farmer just succeeds again.",
     responses={
         403: {"description": "FORBIDDEN or BUYER_SUSPENDED"},
-        404: {"description": "FARMER_NOT_FOUND"},
+        404: {"description": "SELLER_NOT_FOUND"},
     },
 )
 def favorite_farmer(

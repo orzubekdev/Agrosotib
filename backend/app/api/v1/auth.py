@@ -10,7 +10,6 @@ from app.core.redis import get_redis
 from app.core.request_utils import client_ip as _client_ip
 from app.models.user import User
 from app.schemas.auth import (
-    SELECTABLE_ROLES,
     EmailVerifyConfirm,
     EmailVerifyRequest,
     LanguageUpdate,
@@ -27,6 +26,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserSummary,
     VerifyOtpRequest,
+    selectable_roles,
 )
 from app.schemas.base import MessageResponse
 from app.services.auth_service import AuthService
@@ -276,4 +276,4 @@ def select_role(
     summary="List the roles selectable through /auth/select-role",
 )
 def roles() -> RolesResponse:
-    return RolesResponse(roles=list(SELECTABLE_ROLES))
+    return RolesResponse(roles=list(selectable_roles()))

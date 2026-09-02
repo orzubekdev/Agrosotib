@@ -9,6 +9,7 @@ from app.core.database import get_db
 from app.core.redis import get_redis
 from app.core.security import create_access_token
 from app.main import app
+from app.models.enums import VerificationStatus
 from tests.factories import make_buyer, make_driver, make_farmer
 
 
@@ -35,6 +36,10 @@ def test_farmer_wallet_requires_farmer_role(client, db):
     assert response.status_code == 403
 
 
+# Phase 25: /driver/wallet 404s ahead of the role check when the flag is
+# off (default) — this test is specifically about the role check, so it
+# needs the flag on to reach it.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_driver_wallet_requires_driver_role(client, db):
     buyer = make_buyer(db)
     response = client.get("/api/v1/driver/wallet", headers=_auth_headers(buyer.user))
@@ -77,8 +82,8 @@ def test_farmer_wallet_is_scoped_to_own_profile(client, db):
     """Two different farmers must never see each other's balance —
     confirmed indirectly: each farmer's wallet lookup only ever resolves
     via their own authenticated profile, never a client-supplied id."""
-    farmer_a = make_farmer(db)
-    farmer_b = make_farmer(db)
+    farmer_a = make_farmer(db, verification_status=VerificationStatus.APPROVED)
+    farmer_b = make_farmer(db, verification_status=VerificationStatus.APPROVED)
     db.commit()
 
     response_a = client.get("/api/v1/farmer/wallet", headers=_auth_headers(farmer_a.user))
@@ -139,7 +144,7 @@ def test_payment_endpoint_is_rate_limited(client, db):
 
 
 def test_payout_endpoint_is_rate_limited(client, db):
-    farmer = make_farmer(db)
+    farmer = make_farmer(db, verification_status=VerificationStatus.APPROVED)
     db.commit()
     headers = _auth_headers(farmer.user)
     limit = get_settings().payout_rate_limit_per_minute

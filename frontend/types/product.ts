@@ -76,6 +76,9 @@ export interface ProductDetail {
   available_quantity: number;
   minimum_order_quantity: number;
   harvest_date: string | null;
+  // Free-form specs (brand/RAM/storage, material/size/color, ...) — any
+  // product category, not just agriculture. Absent/null means none were set.
+  attributes: Record<string, string> | null;
   delivery_available: boolean;
   pickup_available: boolean;
   images: ProductImage[];
@@ -105,6 +108,7 @@ export interface FarmerProduct {
   available_quantity: number;
   minimum_order_quantity: number;
   harvest_date: string | null;
+  attributes: Record<string, string> | null;
   delivery_available: boolean;
   pickup_available: boolean;
   status: ProductStatus;

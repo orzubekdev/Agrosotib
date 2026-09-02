@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ApiError, apiFetch } from "@/lib/api";
+import { isDriverLogisticsEnabled } from "@/lib/featureFlags";
 import type { Address } from "@/types/address";
 import type { Cart } from "@/types/cart";
 import { DELIVERY_METHOD_LABELS } from "@/types/order";
@@ -12,6 +13,14 @@ import type { DeliveryMethod, OrderGroupRead } from "@/types/order";
 import { UNIT_LABELS } from "@/types/product";
 
 const CURRENCY = new Intl.NumberFormat("uz-UZ", { maximumFractionDigits: 0 });
+
+// Phase 25 — AGROSOTIB_DRIVER stays a valid DeliveryMethod value (the
+// backend enum/schema/order history all still support it), it's just not
+// offered here while driver/logistics is off; PICKUP/FARMER_DELIVERY cover
+// the launch marketplace. See docs/PHASE_25_DRIVER_DORMANCY.md.
+const AVAILABLE_DELIVERY_METHODS = (Object.keys(DELIVERY_METHOD_LABELS) as DeliveryMethod[]).filter(
+  (method) => method !== "AGROSOTIB_DRIVER" || isDriverLogisticsEnabled(),
+);
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -131,7 +140,7 @@ export default function CheckoutPage() {
         <div>
           <p className="mb-2 text-sm font-medium">Yetkazib berish usuli</p>
           <div className="flex flex-col gap-2">
-            {(Object.keys(DELIVERY_METHOD_LABELS) as DeliveryMethod[]).map((method) => (
+            {AVAILABLE_DELIVERY_METHODS.map((method) => (
               <label
                 key={method}
                 className="flex items-center gap-2 rounded border px-3 py-2 text-sm"

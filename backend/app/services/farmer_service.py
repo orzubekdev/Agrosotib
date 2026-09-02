@@ -5,7 +5,7 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import FarmerNotFoundError
+from app.core.exceptions import SellerNotFoundError
 from app.models.admin_action import AdminAction
 from app.models.enums import (
     AnalyticsActorType,
@@ -15,37 +15,37 @@ from app.models.enums import (
     ProductStatus,
     VerificationStatus,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.user import User
 from app.repositories.farm_repository import FarmRepository
-from app.repositories.farmer_repository import FarmerProfileRepository
+from app.repositories.farmer_repository import SellerProfileRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.payment_repository import TransactionRepository
 from app.repositories.product_repository import ProductRepository
 from app.schemas.farmer import (
-    FarmerDashboardResponse,
-    FarmerListFilters,
-    FarmerProfileUpdate,
-    FarmerStatusUpdate,
-    FarmerVerificationUpdate,
-    PublicFarmerProfileRead,
+    PublicSellerProfileRead,
+    SellerAccountStatusUpdate,
+    SellerDashboardResponse,
+    SellerListFilters,
+    SellerProfileUpdate,
+    SellerVerificationUpdate,
 )
 from app.services.analytics_event_service import AnalyticsEventService
 
 _PROFILE_COMPLETION_CHECKS = 4  # business_name, description, has_farm, has_address
 
 
-class FarmerService:
+class SellerService:
     def __init__(self, db: Session):
         self.db = db
-        self.farmers = FarmerProfileRepository(db)
+        self.farmers = SellerProfileRepository(db)
         self.farms = FarmRepository(db)
         self.products = ProductRepository(db)
         self.orders = OrderRepository(db)
         self.transactions = TransactionRepository(db)
         self.analytics = AnalyticsEventService(db)
 
-    def update_profile(self, farmer: FarmerProfile, payload: FarmerProfileUpdate) -> FarmerProfile:
+    def update_profile(self, farmer: SellerProfile, payload: SellerProfileUpdate) -> SellerProfile:
         if payload.business_name is not None:
             farmer.business_name = payload.business_name
         if payload.description is not None:
@@ -53,7 +53,7 @@ class FarmerService:
         self.db.commit()
         return farmer
 
-    def _profile_completion_percentage(self, farmer: FarmerProfile) -> int:
+    def _profile_completion_percentage(self, farmer: SellerProfile) -> int:
         farms = self.farms.list_by_farmer(farmer.id)
         checks = [
             bool(farmer.business_name and farmer.business_name.strip()),
@@ -64,11 +64,11 @@ class FarmerService:
         assert len(checks) == _PROFILE_COMPLETION_CHECKS
         return round(100 * sum(checks) / len(checks))
 
-    def get_dashboard(self, farmer: FarmerProfile) -> FarmerDashboardResponse:
+    def get_dashboard(self, farmer: SellerProfile) -> SellerDashboardResponse:
         total_sales = self.orders.sum_subtotal_by_farmer(farmer.id, status=OrderStatus.COMPLETED)
         current_balance = self.transactions.balance_for_user(farmer.user_id)
 
-        return FarmerDashboardResponse(
+        return SellerDashboardResponse(
             total_products=self.products.count_by_farmer(farmer.id),
             active_products=self.products.count_by_farmer(farmer.id, status=ProductStatus.ACTIVE),
             total_orders=self.orders.count_by_farmer(farmer.id),
@@ -80,15 +80,15 @@ class FarmerService:
             profile_completion_percentage=self._profile_completion_percentage(farmer),
         )
 
-    def get_public_profile(self, farmer_id: uuid.UUID) -> PublicFarmerProfileRead:
+    def get_public_profile(self, farmer_id: uuid.UUID) -> PublicSellerProfileRead:
         farmer = self.farmers.get(farmer_id)
         if farmer is None:
-            raise FarmerNotFoundError("Farmer not found")
+            raise SellerNotFoundError("Farmer not found")
 
         representative_farm = self.farms.get_first_with_address(farmer.id)
         address = representative_farm.address if representative_farm else None
 
-        return PublicFarmerProfileRead(
+        return PublicSellerProfileRead(
             id=farmer.id,
             business_name=farmer.business_name,
             description=farmer.description,
@@ -107,8 +107,8 @@ class FarmerService:
     # --- Admin ---------------------------------------------------------
 
     def admin_list(
-        self, filters: FarmerListFilters, *, page: int, page_size: int
-    ) -> tuple[list[FarmerProfile], dict[uuid.UUID, int], int]:
+        self, filters: SellerListFilters, *, page: int, page_size: int
+    ) -> tuple[list[SellerProfile], dict[uuid.UUID, int], int]:
         items, total = self.farmers.list_paginated(
             verification_status=filters.verification_status,
             status=filters.status,
@@ -122,18 +122,18 @@ class FarmerService:
         farm_counts = self.farms.counts_by_farmer_ids([f.id for f in items])
         return items, farm_counts, total
 
-    def admin_get(self, farmer_id: uuid.UUID) -> FarmerProfile:
+    def admin_get(self, farmer_id: uuid.UUID) -> SellerProfile:
         farmer = self.farmers.get(farmer_id)
         if farmer is None:
-            raise FarmerNotFoundError("Farmer not found")
+            raise SellerNotFoundError("Farmer not found")
         return farmer
 
     def farms_count(self, farmer_id: uuid.UUID) -> int:
         return self.farms.count_by_farmer(farmer_id)
 
     def admin_set_verification(
-        self, admin_user: User, farmer_id: uuid.UUID, payload: FarmerVerificationUpdate
-    ) -> FarmerProfile:
+        self, admin_user: User, farmer_id: uuid.UUID, payload: SellerVerificationUpdate
+    ) -> SellerProfile:
         farmer = self.admin_get(farmer_id)
         farmer.verification_status = payload.status
         self.db.add(
@@ -157,8 +157,8 @@ class FarmerService:
         return farmer
 
     def admin_set_status(
-        self, admin_user: User, farmer_id: uuid.UUID, payload: FarmerStatusUpdate
-    ) -> FarmerProfile:
+        self, admin_user: User, farmer_id: uuid.UUID, payload: SellerAccountStatusUpdate
+    ) -> SellerProfile:
         farmer = self.admin_get(farmer_id)
         farmer.status = payload.status
         self.db.add(

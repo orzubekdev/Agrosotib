@@ -15,6 +15,11 @@ from tests.factories import (
     make_vehicle,
 )
 
+# Phase 25: this whole file exercises the driver system end to end, so it
+# opts into DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
+
 
 @pytest.fixture
 def client(db):

@@ -81,9 +81,9 @@ class InvalidRoleError(AppError):
     code = "INVALID_ROLE"
 
 
-class FarmerNotFoundError(AppError):
+class SellerNotFoundError(AppError):
     status_code = 404
-    code = "FARMER_NOT_FOUND"
+    code = "SELLER_NOT_FOUND"
 
 
 class FarmNotFoundError(AppError):
@@ -91,14 +91,14 @@ class FarmNotFoundError(AppError):
     code = "FARM_NOT_FOUND"
 
 
-class FarmerNotApprovedError(AppError):
+class SellerNotApprovedError(AppError):
     status_code = 403
-    code = "FARMER_NOT_APPROVED"
+    code = "SELLER_NOT_APPROVED"
 
 
-class FarmerSuspendedError(AppError):
+class SellerSuspendedError(AppError):
     status_code = 403
-    code = "FARMER_SUSPENDED"
+    code = "SELLER_SUSPENDED"
 
 
 class InvalidLocationError(AppError):
@@ -274,6 +274,16 @@ class PaymentAlreadyPaidError(AppError):
 class PaymentNotRetryableError(AppError):
     status_code = 400
     code = "PAYMENT_NOT_RETRYABLE"
+
+
+class DriverLogisticsDisabledError(AppError):
+    """The whole driver/delivery marketplace is off (Phase 25 —
+    DRIVER_LOGISTICS_ENABLED=false). 404, not 403: an unauthenticated caller,
+    a buyer, a seller, and an admin all get exactly this response — the
+    route isn't "forbidden," it isn't live yet."""
+
+    status_code = 404
+    code = "DRIVER_LOGISTICS_DISABLED"
 
 
 class DriverNotFoundError(AppError):
@@ -596,7 +606,7 @@ class InsufficientPermissionError(AppError):
 
 class UserNotFoundError(AppError):
     """Generic admin user lookup (`/admin/users/{id}`) — distinct from the
-    per-role FarmerNotFoundError/BuyerNotFoundError/DriverNotFoundError,
+    per-role SellerNotFoundError/BuyerNotFoundError/DriverNotFoundError,
     which look up the role-specific profile row, not the base `users` row."""
 
     status_code = 404

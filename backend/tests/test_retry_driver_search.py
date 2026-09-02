@@ -22,6 +22,11 @@ from tests.factories import (
     make_order,
 )
 
+# Phase 25: this whole file exercises driver-search retry/cancellation, so it
+# opts into DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
+
 
 def _setup_failed_search(db):
     buyer = make_buyer(db)

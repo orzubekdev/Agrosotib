@@ -54,6 +54,8 @@ def offer_expiration_job() -> None:
     because expiration (unlike reject) has no request in flight to trigger
     it."""
     settings = get_settings()
+    if not settings.driver_logistics_enabled:  # Phase 25 — nothing to sweep
+        return
     db = SessionLocal()
     try:
         offer_repo = DriverOfferRepository(db)
@@ -108,6 +110,8 @@ def driver_search_retry_job() -> None:
     `search_attempts` (bumped every round by DriverMatchingService) caps
     retries at DRIVER_SEARCH_MAX_ATTEMPTS."""
     settings = get_settings()
+    if not settings.driver_logistics_enabled:  # Phase 25 — nothing to retry
+        return
     db = SessionLocal()
     try:
         delivery_repo = DeliveryRequestRepository(db)
@@ -125,6 +129,8 @@ def driver_search_retry_job() -> None:
 def location_cleanup_job(retention_days: int | None = None) -> None:
     """Prunes both location breadcrumb tables older than
     LOCATION_HISTORY_RETENTION_DAYS (spec §19, docs/database.md §6)."""
+    if not get_settings().driver_logistics_enabled:  # Phase 25 — nothing accrues
+        return
     db = SessionLocal()
     try:
         run_cleanup(db, redis_client, retention_days=retention_days)
@@ -150,6 +156,8 @@ def outbox_processor_job() -> int:
 def delivery_sla_check_job() -> int:
     """Raises DELIVERY_DELAY_WARNING for any delivery that's overstayed its
     current stage (spec §50-51)."""
+    if not get_settings().driver_logistics_enabled:  # Phase 25 — no deliveries to check
+        return 0
     db = SessionLocal()
     try:
         return len(run_sla_check(db))
@@ -162,6 +170,8 @@ def delivery_sla_check_job() -> int:
 def delivery_reminders_job() -> int:
     """Nudges drivers whose active delivery has sat in one stage too long
     (spec §24's DELIVERY_REMINDER type)."""
+    if not get_settings().driver_logistics_enabled:  # Phase 25 — no active deliveries
+        return 0
     db = SessionLocal()
     try:
         return send_delivery_reminders(db)
@@ -250,6 +260,8 @@ def stock_reservation_release_job() -> int:
 def release_stale_delivery_job() -> int:
     """Marks a permanently-unmatched SEARCHING request FAILED and notifies
     the buyer (spec §67-68, §99)."""
+    if not get_settings().driver_logistics_enabled:  # Phase 25 — nothing is ever SEARCHING
+        return 0
     db = SessionLocal()
     try:
         return len(release_stale_deliveries(db))

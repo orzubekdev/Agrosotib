@@ -7,7 +7,7 @@ from decimal import Decimal
 from app.models.enums import DeliveryMethod, OrderStatus, ProductStatus, TransactionType
 from app.models.order import Order
 from app.models.payment import Transaction
-from app.services.farmer_service import FarmerService
+from app.services.farmer_service import SellerService
 from tests.factories import make_address, make_buyer, make_farm, make_farmer, make_product
 
 
@@ -15,6 +15,7 @@ def _make_order(db, buyer, farmer, address, *, status: OrderStatus, subtotal: De
     order = Order(
         buyer_id=buyer.id,
         farmer_id=farmer.id,
+        seller_id=farmer.id,
         pickup_address_id=address.id,
         order_number=f"ORD-{uuid.uuid4().hex[:10].upper()}",
         delivery_method=DeliveryMethod.PICKUP,
@@ -29,7 +30,7 @@ def _make_order(db, buyer, farmer, address, *, status: OrderStatus, subtotal: De
 
 def test_dashboard_starts_at_zero_for_a_brand_new_farmer(db):
     farmer = make_farmer(db)
-    service = FarmerService(db)
+    service = SellerService(db)
 
     dashboard = service.get_dashboard(farmer)
 
@@ -48,7 +49,7 @@ def test_dashboard_counts_products_by_status(db):
     make_product(db, farmer, status=ProductStatus.ACTIVE)
     make_product(db, farmer, status=ProductStatus.ACTIVE)
     make_product(db, farmer, status=ProductStatus.DRAFT)
-    service = FarmerService(db)
+    service = SellerService(db)
 
     dashboard = service.get_dashboard(farmer)
 
@@ -66,7 +67,7 @@ def test_dashboard_counts_orders_by_status(db):
     )
     _make_order(db, buyer, farmer, address, status=OrderStatus.COMPLETED, subtotal=Decimal("30000"))
     _make_order(db, buyer, farmer, address, status=OrderStatus.CANCELLED, subtotal=Decimal("5000"))
-    service = FarmerService(db)
+    service = SellerService(db)
 
     dashboard = service.get_dashboard(farmer)
 
@@ -100,7 +101,7 @@ def test_dashboard_current_balance_from_ledger(db):
         )
     )
     db.flush()
-    service = FarmerService(db)
+    service = SellerService(db)
 
     dashboard = service.get_dashboard(farmer)
 
@@ -113,7 +114,7 @@ def test_dashboard_does_not_leak_other_farmers_data(db):
     make_product(db, farmer_a, status=ProductStatus.ACTIVE)
     make_product(db, farmer_b, status=ProductStatus.ACTIVE)
     make_product(db, farmer_b, status=ProductStatus.ACTIVE)
-    service = FarmerService(db)
+    service = SellerService(db)
 
     dashboard_a = service.get_dashboard(farmer_a)
 
@@ -122,7 +123,7 @@ def test_dashboard_does_not_leak_other_farmers_data(db):
 
 def test_profile_completion_percentage_increases_with_each_field(db):
     farmer = make_farmer(db, business_name="X", description=None)
-    service = FarmerService(db)
+    service = SellerService(db)
 
     empty_score = service.get_dashboard(farmer).profile_completion_percentage
 

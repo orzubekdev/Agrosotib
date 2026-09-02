@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import require_permission
+from app.core.dependencies import require_driver_logistics_enabled, require_permission
 from app.models.user import User
 from app.schemas.pricing import (
     DispatchSimulateCandidate,
@@ -177,6 +177,8 @@ def simulate_price(
     "/simulate-dispatch",
     response_model=list[DispatchSimulateCandidate],
     summary="Dispatch simulator (spec §99-102)",
+    # Phase 25: reads live driver rows, unlike the price-only simulator above.
+    dependencies=[Depends(require_driver_logistics_enabled)],
 )
 def simulate_dispatch(
     payload: DispatchSimulateRequest,

@@ -13,14 +13,15 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.dependencies import (
     get_current_driver_profile,
-    require_approved_farmer,
+    require_approved_seller,
+    require_driver_logistics_enabled,
     require_permission,
 )
 from app.core.exceptions import PayoutRateLimitError
 from app.core.redis import get_redis
 from app.models.driver import DriverProfile
 from app.models.enums import PayoutStatus, WalletOwnerType
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.user import User
 from app.repositories.payout_repository import PayoutRepository
 from app.schemas.pagination import Page
@@ -58,7 +59,7 @@ def _check_rate_limit(redis_client: redis.Redis, key: str) -> None:
 )
 def request_farmer_payout(
     payload: PayoutRequestCreate,
-    farmer: FarmerProfile = Depends(require_approved_farmer),
+    farmer: SellerProfile = Depends(require_approved_seller),
     service: PayoutService = Depends(get_payout_service),
     redis_client: redis.Redis = Depends(get_redis),
 ) -> PayoutRead:
@@ -80,7 +81,7 @@ def list_farmer_payouts(
     date_to: date | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    farmer: FarmerProfile = Depends(require_approved_farmer),
+    farmer: SellerProfile = Depends(require_approved_seller),
     db: Session = Depends(get_db),
 ) -> Page[PayoutRead]:
     items, total = PayoutRepository(db).list_for_owner_paginated(
@@ -104,8 +105,10 @@ def list_farmer_payouts(
     summary="Request a payout from my available balance",
     responses={
         400: {"description": "INVALID_PAYOUT_AMOUNT/PAYOUT_AMOUNT_TOO_LOW/INSUFFICIENT_BALANCE"},
+        404: {"description": "DRIVER_LOGISTICS_DISABLED"},
         429: {"description": "PAYOUT_RATE_LIMIT"},
     },
+    dependencies=[Depends(require_driver_logistics_enabled)],
 )
 def request_driver_payout(
     payload: PayoutRequestCreate,
@@ -124,7 +127,12 @@ def request_driver_payout(
     return PayoutRead.model_validate(payout)
 
 
-@router.get("/driver/payouts", response_model=Page[PayoutRead], summary="My payout history")
+@router.get(
+    "/driver/payouts",
+    response_model=Page[PayoutRead],
+    summary="My payout history",
+    dependencies=[Depends(require_driver_logistics_enabled)],
+)
 def list_driver_payouts(
     status: PayoutStatus | None = None,
     date_from: date | None = None,
@@ -174,7 +182,7 @@ def admin_list_payouts(
 
 def _resolve_owner_user_id(db: Session, payout) -> uuid.UUID:
     if payout.owner_type == WalletOwnerType.FARMER:
-        from app.models.farmer import FarmerProfile as _Farmer
+        from app.models.farmer import SellerProfile as _Farmer
 
         owner = db.get(_Farmer, payout.owner_id)
     else:

@@ -40,6 +40,7 @@ def _to_admin_read(product) -> AdminProductRead:
         price=float(product.price),
         farmer_id=product.farmer_id,
         farmer_business_name=product.farmer.business_name,
+        attributes=product.attributes,
         created_at=product.created_at,
     )
 

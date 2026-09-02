@@ -48,7 +48,7 @@ def _order_ids_for_user(db: Session, user: User) -> list[uuid.UUID]:
 def list_events(
     after_id: uuid.UUID | None = Query(None),
     limit: int = Query(50, ge=1, le=200),
-    user: User = Depends(require_role(UserRole.BUYER, UserRole.FARMER, UserRole.ADMIN)),
+    user: User = Depends(require_role(UserRole.BUYER, UserRole.SELLER, UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> list[OrderEventRead]:
     order_ids = None if user.role == UserRole.ADMIN else _order_ids_for_user(db, user)

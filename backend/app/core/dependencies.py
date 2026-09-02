@@ -9,6 +9,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.exceptions import (
     AccountDisabledError,
@@ -16,14 +17,15 @@ from app.core.exceptions import (
     AppError,
     BuyerNotFoundError,
     BuyerSuspendedError,
+    DriverLogisticsDisabledError,
     DriverNotApprovedError,
     DriverNotFoundError,
     DriverSuspendedError,
-    FarmerNotApprovedError,
-    FarmerNotFoundError,
-    FarmerSuspendedError,
     ForbiddenError,
     InsufficientPermissionError,
+    SellerNotApprovedError,
+    SellerNotFoundError,
+    SellerSuspendedError,
     UnauthorizedError,
 )
 from app.core.security import TokenType, decode_token
@@ -38,12 +40,12 @@ from app.models.enums import (
     UserRole,
     VerificationStatus,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.user import User
 from app.repositories.admin_rbac_repository import AdminRoleRepository, AdminUserRepository
 from app.repositories.buyer_repository import BuyerProfileRepository
 from app.repositories.driver_repository import DriverProfileRepository
-from app.repositories.farmer_repository import FarmerProfileRepository
+from app.repositories.farmer_repository import SellerProfileRepository
 from app.repositories.user_repository import UserRepository
 
 _bearer_scheme = HTTPBearer(auto_error=False)
@@ -107,7 +109,7 @@ def get_current_buyer_id_optional(
 
 
 def require_role(*roles: UserRole) -> Callable[[User], User]:
-    """Depends(require_role(UserRole.FARMER, UserRole.BUYER)) — 401 if
+    """Depends(require_role(UserRole.SELLER, UserRole.BUYER)) — 401 if
     unauthenticated, 403 if authenticated with the wrong role."""
 
     def dependency(user: User = Depends(get_current_active_user)) -> User:
@@ -118,29 +120,31 @@ def require_role(*roles: UserRole) -> Callable[[User], User]:
     return dependency
 
 
-def get_current_farmer_profile(
-    user: User = Depends(require_role(UserRole.FARMER)),
+def get_current_seller_profile(
+    user: User = Depends(require_role(UserRole.SELLER)),
     db: Session = Depends(get_db),
-) -> FarmerProfile:
-    """Any authenticated FARMER, regardless of verification/suspension —
-    profile/farm management is how a PENDING farmer gets to APPROVED in the
-    first place, so it can't require approval itself."""
-    farmer = FarmerProfileRepository(db).get_by_user_id(user.id)
+) -> SellerProfile:
+    """Any authenticated SELLER, regardless of verification/suspension —
+    profile/farm management is how a PENDING seller gets to APPROVED in the
+    first place, so it can't require approval itself. (Phase 23: checks
+    UserRole.SELLER, not the retired UserRole.FARMER — every persisted
+    FARMER row was migrated to SELLER, see docs/PHASE_23_FARMER_TO_SELLER.md.)"""
+    farmer = SellerProfileRepository(db).get_by_user_id(user.id)
     if farmer is None:
-        raise FarmerNotFoundError("Farmer profile not found")
+        raise SellerNotFoundError("Seller profile not found")
     return farmer
 
 
-def require_approved_farmer(
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
-) -> FarmerProfile:
-    """For Phase 5+ (product listing, order acceptance, ...): a farmer must be
+def require_approved_seller(
+    farmer: SellerProfile = Depends(get_current_seller_profile),
+) -> SellerProfile:
+    """For Phase 5+ (product listing, order acceptance, ...): a seller must be
     APPROVED and not SUSPENDED before they can actually sell anything
     (docs/business-logic.md §8, Phase 4 spec §13/§25)."""
     if farmer.verification_status != VerificationStatus.APPROVED:
-        raise FarmerNotApprovedError("Farmer account has not been approved yet")
+        raise SellerNotApprovedError("Seller account has not been approved yet")
     if farmer.status == FarmerStatus.SUSPENDED:
-        raise FarmerSuspendedError("Farmer account is suspended")
+        raise SellerSuspendedError("Seller account is suspended")
     return farmer
 
 
@@ -170,7 +174,7 @@ def get_current_driver_profile(
 ) -> DriverProfile:
     """Any authenticated DRIVER, regardless of verification — profile/vehicle
     management is how a PENDING driver gets to APPROVED in the first place
-    (mirrors get_current_farmer_profile, Phase 4)."""
+    (mirrors get_current_seller_profile, Phase 4)."""
     driver = DriverProfileRepository(db).get_by_user_id(user.id)
     if driver is None:
         raise DriverNotFoundError("Driver profile not found")
@@ -182,7 +186,7 @@ def require_approved_driver(
 ) -> DriverProfile:
     """For anything delivery-adjacent (going AVAILABLE, receiving offers,
     Phase 8 spec §3): a driver must be APPROVED first, and (Phase 11 spec
-    §14) not admin-suspended — mirrors require_approved_farmer()."""
+    §14) not admin-suspended — mirrors require_approved_seller()."""
     if driver.verification_status != VerificationStatus.APPROVED:
         raise DriverNotApprovedError("Driver account has not been approved yet")
     if driver.admin_status == DriverAdminStatus.SUSPENDED:
@@ -274,6 +278,20 @@ def require_permission(*codes: str) -> Callable[..., User]:
         return principal.user
 
     return dependency
+
+
+def require_driver_logistics_enabled() -> None:
+    """Phase 25 master gate — `Depends(require_driver_logistics_enabled)`,
+    applied either at `include_router(..., dependencies=[...])` for a
+    driver/delivery-only router, or directly on one endpoint's own
+    `dependencies=[...]` when it lives inside an otherwise-generic router
+    (e.g. buyer_orders.py's driver-location/retry-driver-search routes).
+    Takes no `user` param and needs no auth dependency of its own, so it
+    resolves (and can 404) before any role check — every caller, including
+    an unauthenticated one, sees the same 404 when the flag is off; see
+    docs/PHASE_25_DRIVER_DORMANCY.md."""
+    if not get_settings().driver_logistics_enabled:
+        raise DriverLogisticsDisabledError("Driver/logistics is not available")
 
 
 def require_admin_principal(*codes: str) -> Callable[..., AdminPrincipal]:

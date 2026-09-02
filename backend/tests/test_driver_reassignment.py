@@ -24,6 +24,11 @@ from tests.factories import (
     make_user,
 )
 
+# Phase 25: this whole file exercises admin driver reassignment, so it opts
+# into DRIVER_LOGISTICS_ENABLED=true (default is false) via the shared
+# conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
+
 
 def _order_with_delivery(db, *, delivery_status=DeliveryRequestStatus.SEARCHING):
     buyer = make_buyer(db)

@@ -18,7 +18,7 @@ class DriverProfileUpdate(BaseModel):
     """No `verification_status`/`status`/`rating` — those are system- or
     admin-controlled. No `full_name`/`phone` either — those belong to the
     user's auth identity, not the driver profile (mirrors
-    FarmerProfileUpdate, Phase 4 spec §3)."""
+    SellerProfileUpdate, Phase 4 spec §3)."""
 
     license_number: str | None = Field(None, max_length=50)
 

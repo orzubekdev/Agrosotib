@@ -56,7 +56,7 @@ def get_payment_service(db: Session = Depends(get_db)) -> PaymentService:
                 "DELIVERY_ADDRESS_REQUIRED, DELIVERY_METHOD_NOT_SUPPORTED, FARMER_ADDRESS_NOT_FOUND"
             )
         },
-        403: {"description": "BUYER_SUSPENDED, FARMER_NOT_APPROVED, or FARMER_SUSPENDED"},
+        403: {"description": "BUYER_SUSPENDED, SELLER_NOT_APPROVED, or SELLER_SUSPENDED"},
         404: {"description": "ADDRESS_NOT_FOUND"},
         409: {"description": "PRICE_CHANGED"},
     },

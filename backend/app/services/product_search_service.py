@@ -120,6 +120,7 @@ def _to_detail(product: Product) -> ProductDetailRead:
         expiry_date=product.expiry_date,
         quality_grade=product.quality_grade,
         origin_region=product.origin_region,
+        attributes=product.attributes,
         sku=product.sku,
         delivery_available=product.delivery_available,
         pickup_available=product.pickup_available,

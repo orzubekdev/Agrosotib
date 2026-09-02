@@ -6,6 +6,7 @@ a non-admin user must never reach any `/admin/*` route, and the legacy
 fake Redis) required.
 """
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.database import get_db
@@ -71,6 +72,10 @@ def test_moderator_can_read_products_for_moderation(db, fake_redis):
     app.dependency_overrides.clear()
 
 
+# Phase 25: /admin/drivers/* 404s ahead of the RBAC check when the flag is
+# off (default) — these two tests are specifically about the RBAC check, so
+# they need the flag on to reach it.
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_finance_manager_cannot_verify_drivers(db, fake_redis):
     admin_user = make_admin_user(db, role_name=AdminRoleName.FINANCE_MANAGER)
     driver = make_driver(db)
@@ -109,6 +114,7 @@ def test_logistics_manager_cannot_manage_refunds(db, fake_redis):
     app.dependency_overrides.clear()
 
 
+@pytest.mark.usefixtures("driver_logistics_enabled")
 def test_logistics_manager_can_verify_drivers(db, fake_redis):
     admin_user = make_admin_user(db, role_name=AdminRoleName.LOGISTICS_MANAGER)
     driver = make_driver(db)

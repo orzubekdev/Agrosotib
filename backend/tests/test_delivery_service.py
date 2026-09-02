@@ -30,6 +30,11 @@ from tests.factories import (
     make_order,
 )
 
+# Phase 25: this whole file exercises the driver delivery lifecycle end to
+# end, so it opts into DRIVER_LOGISTICS_ENABLED=true (default is false) via
+# the shared conftest.py fixture — see docs/PHASE_25_DRIVER_DORMANCY.md.
+pytestmark = pytest.mark.usefixtures("driver_logistics_enabled")
+
 
 def _assigned_order(db, **delivery_kwargs):
     buyer = make_buyer(db)

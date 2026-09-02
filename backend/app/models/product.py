@@ -15,7 +15,7 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -62,9 +62,19 @@ class Product(UUIDMixin, TimestampMixin, Base):
         Index("ix_products_sku", "sku", unique=True),
     )
 
+    # farmer_id is the legacy, still-live ownership column (read by ~50
+    # existing call sites) — see docs/PHASE_23_FARMER_TO_SELLER.md. seller_id
+    # is the new column, kept in sync at write time (product_service.create);
+    # both always hold the same value for every row.
     farmer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("farmer_profiles.id", ondelete="RESTRICT"),
+        ForeignKey("seller_profiles.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    seller_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("seller_profiles.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,
     )
@@ -99,6 +109,16 @@ class Product(UUIDMixin, TimestampMixin, Base):
     # near a region border may want to advertise a differently-named
     # growing area than their registered farm address).
     origin_region: Mapped[str | None] = mapped_column(String(100))
+    # Phase 24 — generic, category-agnostic specifications (brand/model/RAM
+    # for electronics, material/size/color for clothing, grade/weight for
+    # construction materials, ...). Free-form key/value, validated only as
+    # "must be a JSON object" at the schema layer (schemas/product.py) — no
+    # per-category schema/attribute-definition engine, deliberately (see
+    # docs/PHASE_24_UNIVERSAL_PRODUCT_ATTRIBUTES.md). NULL for every
+    # pre-Phase-24 product; harvest_date/quality_grade/origin_region above
+    # stay as their own typed columns rather than moving into here — this
+    # is additive, not a replacement.
+    attributes: Mapped[dict | None] = mapped_column(JSONB)
     # Backend-generated, never client-supplied (spec §67) — see
     # `app/services/sku_service.py`. Nullable only because it's backfilled
     # lazily for any pre-Phase-17 row rather than requiring a data
@@ -144,7 +164,12 @@ class Product(UUIDMixin, TimestampMixin, Base):
         ),
     )
 
-    farmer: Mapped["FarmerProfile"] = relationship(back_populates="products")
+    # foreign_keys pinned to farmer_id: seller_id is a second FK to the same
+    # table (kept in sync, not yet relationship-mapped — see farmer_id's
+    # comment above), which would otherwise make this join ambiguous.
+    farmer: Mapped["SellerProfile"] = relationship(
+        back_populates="products", foreign_keys=[farmer_id]
+    )
     farm: Mapped["Farm | None"] = relationship(back_populates="products")
     category: Mapped["ProductCategory"] = relationship(back_populates="products")
     images: Mapped[list["ProductImage"]] = relationship(
