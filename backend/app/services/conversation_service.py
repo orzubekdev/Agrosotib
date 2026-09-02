@@ -9,6 +9,14 @@ legitimate party of (spec §3, §14) — there is no cold-messaging endpoint.
 `SupportService`, not here.
 """
 
+# Deferred annotation evaluation (PEP 563) — see notification_service.py's
+# module docstring for why this is needed: `list_for_user`'s return type
+# below is `Page[Conversation]` (a Pydantic generic subscripted with a raw
+# SQLAlchemy ORM class), and evaluating that annotation eagerly crashes
+# under this project's pinned Pydantic version even though it's never used
+# as a response_model.
+from __future__ import annotations
+
 import uuid
 from datetime import UTC, datetime
 

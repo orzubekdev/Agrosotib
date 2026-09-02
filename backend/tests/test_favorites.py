@@ -5,7 +5,7 @@ import uuid
 
 import pytest
 
-from app.core.exceptions import FarmerNotFoundError, FavoriteNotFoundError, ProductNotFoundError
+from app.core.exceptions import FavoriteNotFoundError, ProductNotFoundError, SellerNotFoundError
 from app.services.favorite_service import FavoriteService
 from tests.factories import make_buyer, make_farmer, make_product
 
@@ -48,7 +48,7 @@ def test_favorite_unknown_farmer_404s(db):
     buyer = make_buyer(db)
     service = FavoriteService(db)
 
-    with pytest.raises(FarmerNotFoundError):
+    with pytest.raises(SellerNotFoundError):
         service.add_farmer_favorite(buyer, uuid.uuid4())
 
 

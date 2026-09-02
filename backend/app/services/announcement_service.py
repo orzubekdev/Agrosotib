@@ -19,9 +19,9 @@ from app.services.notification_service import NotificationService
 
 _TARGET_ROLES: dict[AnnouncementTarget, tuple[UserRole, ...]] = {
     AnnouncementTarget.BUYERS: (UserRole.BUYER,),
-    AnnouncementTarget.FARMERS: (UserRole.FARMER,),
+    AnnouncementTarget.FARMERS: (UserRole.SELLER,),
     AnnouncementTarget.DRIVERS: (UserRole.DRIVER,),
-    AnnouncementTarget.ALL: (UserRole.BUYER, UserRole.FARMER, UserRole.DRIVER),
+    AnnouncementTarget.ALL: (UserRole.BUYER, UserRole.SELLER, UserRole.DRIVER),
 }
 
 

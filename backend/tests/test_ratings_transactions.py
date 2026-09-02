@@ -29,6 +29,7 @@ def _make_order(db, buyer, farmer, address, subtotal: Decimal) -> Order:
         order_group_id=order_group.id,
         buyer_id=buyer.id,
         farmer_id=farmer.id,
+        seller_id=farmer.id,
         pickup_address_id=address.id,
         order_number=f"ORD-{uuid.uuid4().hex[:10].upper()}",
         delivery_method=DeliveryMethod.PICKUP,

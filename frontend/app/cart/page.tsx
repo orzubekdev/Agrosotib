@@ -83,8 +83,8 @@ export default function CartPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
-        <Link href="/products" className="text-lg font-bold text-green-800">
-          Agrosotib
+        <Link href="/products" className="text-lg font-bold text-blue-800">
+          Optom.uz
         </Link>
         <Link href="/products" className="text-sm font-medium text-green-700 hover:underline">
           ← Xaridni davom ettirish

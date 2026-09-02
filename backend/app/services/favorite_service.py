@@ -14,12 +14,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import FarmerNotFoundError, FavoriteNotFoundError, ProductNotFoundError
+from app.core.exceptions import FavoriteNotFoundError, ProductNotFoundError, SellerNotFoundError
 from app.models.buyer import BuyerProfile
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.favorite import Favorite
 from app.models.product import Product
-from app.repositories.farmer_repository import FarmerProfileRepository
+from app.repositories.farmer_repository import SellerProfileRepository
 from app.repositories.favorite_repository import FavoriteRepository
 from app.repositories.product_repository import ProductRepository
 from app.schemas.favorite import FavoriteFarmerRead, FavoriteProductRead
@@ -30,12 +30,12 @@ class FavoriteService:
     def __init__(self, db: Session):
         self.db = db
         self.favorites = FavoriteRepository(db)
-        self.farmers = FarmerProfileRepository(db)
+        self.farmers = SellerProfileRepository(db)
         self.products = ProductRepository(db)
 
     def add_farmer_favorite(self, buyer: BuyerProfile, farmer_id: uuid.UUID) -> Favorite:
         if self.farmers.get(farmer_id) is None:
-            raise FarmerNotFoundError("Farmer not found")
+            raise SellerNotFoundError("Farmer not found")
 
         existing = self.favorites.get_farmer_favorite(buyer.id, farmer_id)
         if existing is not None:
@@ -98,7 +98,7 @@ class FavoriteService:
             {
                 f.id: f
                 for f in self.db.scalars(
-                    select(FarmerProfile).where(FarmerProfile.id.in_(farmer_ids))
+                    select(SellerProfile).where(SellerProfile.id.in_(farmer_ids))
                 )
             }
             if farmer_ids

@@ -19,7 +19,7 @@ from app.models.enums import (
     RefundStatus,
     UserRole,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.order import Order
 from app.models.payment import Payment
 from app.models.payout import Payout
@@ -147,11 +147,11 @@ class AdminSearchRepository:
             self.db.scalars(select(Product).where(Product.name.ilike(f"%{q}%")).limit(limit))
         )
 
-    def search_farmers(self, q: str, *, limit: int = 10) -> list[FarmerProfile]:
+    def search_farmers(self, q: str, *, limit: int = 10) -> list[SellerProfile]:
         return list(
             self.db.scalars(
-                select(FarmerProfile)
-                .where(FarmerProfile.business_name.ilike(f"%{q}%"))
+                select(SellerProfile)
+                .where(SellerProfile.business_name.ilike(f"%{q}%"))
                 .limit(limit)
             )
         )

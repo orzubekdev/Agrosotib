@@ -33,7 +33,7 @@ from app.models.buyer import BuyerProfile
 from app.models.data_request import DataRequest
 from app.models.driver import DriverProfile
 from app.models.enums import DataRequestStatus, DataRequestType, UserAccountStatus
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.order import Order
 from app.models.user import User
 from app.repositories.data_request_repository import DataRequestRepository
@@ -68,7 +68,7 @@ class DataRequestService:
                 "total_orders": order_count,
             }
         farmer = self.db.scalars(
-            select(FarmerProfile).where(FarmerProfile.user_id == user.id)
+            select(SellerProfile).where(SellerProfile.user_id == user.id)
         ).first()
         if farmer is not None:
             payload["farmer_profile"] = {

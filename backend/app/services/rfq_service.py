@@ -36,7 +36,7 @@ from app.models.enums import (
     QuoteStatus,
     RfqStatus,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.order import Order, OrderItem
 from app.models.order_group import OrderGroup
 from app.models.rfq import Quote, Rfq
@@ -126,11 +126,11 @@ class RfqService:
     # -- farmer: quotes ---------------------------------------------------------
 
     def list_open_for_farmer(
-        self, farmer: FarmerProfile, *, page: int, page_size: int
+        self, farmer: SellerProfile, *, page: int, page_size: int
     ) -> tuple[list[Rfq], int]:
         return self.rfqs.list_open_for_farmer_paginated(farmer.id, page=page, page_size=page_size)
 
-    def create_quote(self, farmer: FarmerProfile, rfq_id: uuid.UUID, payload: QuoteCreate) -> Quote:
+    def create_quote(self, farmer: SellerProfile, rfq_id: uuid.UUID, payload: QuoteCreate) -> Quote:
         rfq = self.rfqs.get(rfq_id)
         if rfq is None:
             raise RfqNotFoundError("RFQ not found")
@@ -234,6 +234,7 @@ class RfqService:
             order_group_id=order_group.id,
             buyer_id=buyer.id,
             farmer_id=farmer.id,
+            seller_id=farmer.id,
             pickup_address_id=pickup_address.id,
             delivery_address_id=delivery_address.id if delivery_address else None,
             order_number=f"{group_number}-A",

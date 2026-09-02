@@ -62,9 +62,19 @@ class Product(UUIDMixin, TimestampMixin, Base):
         Index("ix_products_sku", "sku", unique=True),
     )
 
+    # farmer_id is the legacy, still-live ownership column (read by ~50
+    # existing call sites) — see docs/PHASE_23_FARMER_TO_SELLER.md. seller_id
+    # is the new column, kept in sync at write time (product_service.create);
+    # both always hold the same value for every row.
     farmer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("farmer_profiles.id", ondelete="RESTRICT"),
+        ForeignKey("seller_profiles.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    seller_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("seller_profiles.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,
     )
@@ -144,7 +154,12 @@ class Product(UUIDMixin, TimestampMixin, Base):
         ),
     )
 
-    farmer: Mapped["FarmerProfile"] = relationship(back_populates="products")
+    # foreign_keys pinned to farmer_id: seller_id is a second FK to the same
+    # table (kept in sync, not yet relationship-mapped — see farmer_id's
+    # comment above), which would otherwise make this join ambiguous.
+    farmer: Mapped["SellerProfile"] = relationship(
+        back_populates="products", foreign_keys=[farmer_id]
+    )
     farm: Mapped["Farm | None"] = relationship(back_populates="products")
     category: Mapped["ProductCategory"] = relationship(back_populates="products")
     images: Mapped[list["ProductImage"]] = relationship(

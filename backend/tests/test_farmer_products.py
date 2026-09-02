@@ -6,11 +6,11 @@ import uuid
 import pytest
 
 from app.core.exceptions import (
-    FarmerSuspendedError,
     ForbiddenError,
     ImageTooLargeError,
     InvalidImageTypeError,
     ProductNotFoundError,
+    SellerSuspendedError,
 )
 from app.models.enums import FarmerStatus, ProductStatus, ProductUnit, VerificationStatus
 from app.schemas.product import ProductCreate, ProductStatusUpdate, ProductUpdate
@@ -76,7 +76,7 @@ def test_suspended_farmer_cannot_create_product(db):
     category = make_category(db)
     service = ProductService(db)
 
-    with pytest.raises(FarmerSuspendedError):
+    with pytest.raises(SellerSuspendedError):
         service.create(farmer, _create_payload(category_id=category.id))
 
 

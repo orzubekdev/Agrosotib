@@ -51,7 +51,7 @@ export default function UserDetailPage() {
 
       <div className="grid grid-cols-2 gap-4 rounded-lg border bg-white p-4 sm:grid-cols-4">
         <Field label="Telefon" value={user.phone} />
-        <Field label="Rol" value={user.role ? ROLE_LABELS[user.role] : "—"} />
+        <Field label="Rol" value={user.role ? (ROLE_LABELS[user.role] ?? user.role) : "—"} />
         <Field label="Holat" value={USER_ACCOUNT_STATUS_LABELS[user.status]} />
         <Field label="Tasdiqlangan" value={user.is_verified ? "Ha" : "Yo'q"} />
         <Field label="Buyurtmalar" value={user.orders_count} />

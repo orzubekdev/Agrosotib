@@ -22,13 +22,13 @@ from app.core.exceptions import (
     DeliveryAddressRequiredError,
     DeliveryMethodNotSupportedError,
     FarmerAddressNotFoundError,
-    FarmerNotApprovedError,
-    FarmerSuspendedError,
     InvalidQuantityError,
     PriceChangedError,
     ProductInactiveError,
     QuantityTooHighError,
     QuantityTooLowError,
+    SellerNotApprovedError,
+    SellerSuspendedError,
 )
 from app.models.address import Address
 from app.models.buyer import BuyerProfile
@@ -47,7 +47,7 @@ from app.models.enums import (
     ProductUnit,
     VerificationStatus,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.order import Order, OrderItem
 from app.models.order_group import OrderGroup
 from app.models.product import Product
@@ -118,9 +118,9 @@ class CheckoutService:
 
         farmer = product.farmer
         if farmer.verification_status != VerificationStatus.APPROVED:
-            raise FarmerNotApprovedError(f"{farmer.business_name} is not an approved farmer")
+            raise SellerNotApprovedError(f"{farmer.business_name} is not an approved farmer")
         if farmer.status == FarmerStatus.SUSPENDED:
-            raise FarmerSuspendedError(f"{farmer.business_name} is currently suspended")
+            raise SellerSuspendedError(f"{farmer.business_name} is currently suspended")
 
         if quantity < Decimal(str(product.minimum_order_quantity)):
             raise QuantityTooLowError(f"Minimum order quantity for {product.name} not met")
@@ -138,7 +138,7 @@ class CheckoutService:
         if current_price != price_snapshot:
             raise PriceChangedError(f"{product.name}: price changed since it was added to cart")
 
-    def _resolve_pickup_address(self, farmer: FarmerProfile, product: Product) -> Address:
+    def _resolve_pickup_address(self, farmer: SellerProfile, product: Product) -> Address:
         if product.farm_id and product.farm and product.farm.address_id and product.farm.address:
             return product.farm.address
 
@@ -261,6 +261,7 @@ class CheckoutService:
                 order_group_id=order_group.id,
                 buyer_id=buyer.id,
                 farmer_id=farmer_id,
+                seller_id=farmer_id,
                 pickup_address_id=pickup_address.id,
                 delivery_address_id=(
                     buyer_address.id if payload.delivery_method in _NEEDS_DELIVERY_ADDRESS else None

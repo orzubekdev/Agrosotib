@@ -51,7 +51,7 @@ class AdminService:
 
         return AdminDashboardRead(
             total_users=self.dashboard_repo.total_users(),
-            total_farmers=self.dashboard_repo.total_by_role(UserRole.FARMER),
+            total_farmers=self.dashboard_repo.total_by_role(UserRole.SELLER),
             total_buyers=self.dashboard_repo.total_by_role(UserRole.BUYER),
             total_drivers=self.dashboard_repo.total_by_role(UserRole.DRIVER),
             today_orders=daily.get("orders", 0),
@@ -91,8 +91,8 @@ class AdminService:
         if user.buyer_profile is not None:
             orders_count = self.orders.count_by_buyer(user.buyer_profile.id)
             payments_count = self.payments.count_by_buyer(user.buyer_profile.id)
-        elif user.farmer_profile is not None:
-            orders_count = self.orders.count_by_farmer(user.farmer_profile.id)
+        elif user.seller_profile is not None:
+            orders_count = self.orders.count_by_farmer(user.seller_profile.id)
 
         ratings = self.ratings.list_for_user(user.id)
         average_rating = sum(r.rating for r in ratings) / len(ratings) if ratings else None

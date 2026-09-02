@@ -6,7 +6,10 @@ from pydantic import BaseModel, EmailStr, Field, model_validator
 from app.models.enums import BusinessType, Language, UserRole
 from app.schemas.base import ORMBase
 
-SELECTABLE_ROLES = (UserRole.FARMER, UserRole.BUYER, UserRole.DRIVER)
+# Phase 23: FARMER retired from selection — new signups get SELLER. FARMER
+# stays defined on UserRole itself only for historical/rollback reasons (see
+# docs/PHASE_23_FARMER_TO_SELLER.md).
+SELECTABLE_ROLES = (UserRole.SELLER, UserRole.BUYER, UserRole.DRIVER)
 
 
 class SendOtpRequest(BaseModel):
@@ -64,7 +67,7 @@ class SelectRoleRequest(BaseModel):
     role: UserRole
     full_name: str | None = Field(None, max_length=255)
 
-    # FARMER
+    # SELLER
     business_name: str | None = Field(None, max_length=255)
     # BUYER
     company_name: str | None = Field(None, max_length=255)
@@ -75,9 +78,9 @@ class SelectRoleRequest(BaseModel):
     @model_validator(mode="after")
     def role_must_be_selectable_and_profile_complete(self) -> "SelectRoleRequest":
         if self.role not in SELECTABLE_ROLES:
-            raise ValueError("role must be one of FARMER, BUYER, DRIVER")
-        if self.role is UserRole.FARMER and not self.business_name:
-            raise ValueError("business_name is required for role=FARMER")
+            raise ValueError("role must be one of SELLER, BUYER, DRIVER")
+        if self.role is UserRole.SELLER and not self.business_name:
+            raise ValueError("business_name is required for role=SELLER")
         if self.role is UserRole.BUYER and not (self.company_name and self.business_type):
             raise ValueError("company_name and business_type are required for role=BUYER")
         return self

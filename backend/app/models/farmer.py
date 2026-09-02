@@ -9,8 +9,8 @@ from app.models.base import Base, TimestampMixin, UUIDMixin
 from app.models.enums import FarmerStatus, VerificationStatus
 
 
-class FarmerProfile(UUIDMixin, TimestampMixin, Base):
-    __tablename__ = "farmer_profiles"
+class SellerProfile(UUIDMixin, TimestampMixin, Base):
+    __tablename__ = "seller_profiles"
     __table_args__ = (CheckConstraint("rating >= 0 AND rating <= 5", name="rating_range"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -28,7 +28,7 @@ class FarmerProfile(UUIDMixin, TimestampMixin, Base):
     )
     # ACTIVE/SUSPENDED — independent of verification: an admin can suspend an
     # already-APPROVED farmer (e.g. for a policy violation) without having to
-    # re-run verification. See require_approved_farmer() in core/dependencies.py.
+    # re-run verification. See require_approved_seller() in core/dependencies.py.
     status: Mapped[FarmerStatus] = mapped_column(
         Enum(FarmerStatus, name="farmer_status"),
         nullable=False,
@@ -36,20 +36,25 @@ class FarmerProfile(UUIDMixin, TimestampMixin, Base):
         index=True,
     )
 
-    user: Mapped["User"] = relationship(back_populates="farmer_profile")
+    user: Mapped["User"] = relationship(back_populates="seller_profile")
     farms: Mapped[list["Farm"]] = relationship(
-        back_populates="farmer", cascade="all, delete-orphan", passive_deletes=True
+        back_populates="seller", cascade="all, delete-orphan", passive_deletes=True
     )
-    products: Mapped[list["Product"]] = relationship(back_populates="farmer")
+    products: Mapped[list["Product"]] = relationship(
+        back_populates="farmer", foreign_keys="Product.farmer_id"
+    )
 
 
 class Farm(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "farms"
     __table_args__ = (Index("ix_farms_location", "location", postgresql_using="gist"),)
 
+    # Column stays farmer_id (Phase 23: the FK target table was renamed to
+    # seller_profiles, but this column name itself is deliberately not
+    # migrated in this phase — see docs/PHASE_23_FARMER_TO_SELLER.md).
     farmer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("farmer_profiles.id", ondelete="CASCADE"),
+        ForeignKey("seller_profiles.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
@@ -69,6 +74,6 @@ class Farm(UUIDMixin, TimestampMixin, Base):
     # orphan order history) — DELETE just flips this instead. See FarmService.
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
-    farmer: Mapped["FarmerProfile"] = relationship(back_populates="farms")
+    seller: Mapped["SellerProfile"] = relationship(back_populates="farms")
     address: Mapped["Address | None"] = relationship()
     products: Mapped[list["Product"]] = relationship(back_populates="farm")

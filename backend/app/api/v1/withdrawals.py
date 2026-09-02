@@ -34,11 +34,11 @@ def get_payout_service(db: Session = Depends(get_db)) -> PayoutService:
 
 
 def _resolve_owner(user: User) -> tuple[WalletOwnerType, uuid.UUID]:
-    if user.farmer_profile is not None:
-        return WalletOwnerType.FARMER, user.farmer_profile.id
+    if user.seller_profile is not None:
+        return WalletOwnerType.FARMER, user.seller_profile.id
     if user.driver_profile is not None:
         return WalletOwnerType.DRIVER, user.driver_profile.id
-    raise ForbiddenError("Only farmers and drivers can request withdrawals")
+    raise ForbiddenError("Only sellers and drivers can request withdrawals")
 
 
 @router.post(

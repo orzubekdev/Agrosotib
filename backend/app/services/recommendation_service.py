@@ -2,9 +2,9 @@
 bought / same category / same region / popular" rule stack the spec itself
 asks for (§63), extending `ProductSearchService.get_similar`/`list_popular`
 (Phase 17) rather than duplicating their category/popularity logic.
-Farmer ranking (§65) uses `FarmerProfile.rating` (already maintained by the
+Farmer ranking (§65) uses `SellerProfile.rating` (already maintained by the
 existing rating system, Phase 8) plus completed-order volume as a
-reliability proxy, reusing `FarmerService.get_public_profile` to build
+reliability proxy, reusing `SellerService.get_public_profile` to build
 each result rather than re-deriving the public-profile assembly logic.
 Price-competitiveness and buyer-distance ranking are **not** implemented —
 the former needs a normalized per-unit price comparison across
@@ -21,12 +21,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.enums import FarmerStatus, OrderStatus, ProductStatus, VerificationStatus
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.order import Order, OrderItem
 from app.models.product import Product
-from app.schemas.farmer import PublicFarmerProfileRead
+from app.schemas.farmer import PublicSellerProfileRead
 from app.schemas.product import ProductListItem
-from app.services.farmer_service import FarmerService
+from app.services.farmer_service import SellerService
 from app.services.product_search_service import ProductSearchService, _to_list_item
 
 _LOOKBACK_DAYS = 180
@@ -36,7 +36,7 @@ class RecommendationService:
     def __init__(self, db: Session, search: ProductSearchService | None = None):
         self.db = db
         self.search = search or ProductSearchService(db)
-        self.farmers = FarmerService(db)
+        self.farmers = SellerService(db)
 
     def recommend_products_for_buyer(
         self, buyer_id: uuid.UUID, *, limit: int = 10
@@ -68,7 +68,7 @@ class RecommendationService:
 
     def recommend_farmers_for_buyer(
         self, _buyer_id: uuid.UUID, *, limit: int = 10
-    ) -> list[PublicFarmerProfileRead]:
+    ) -> list[PublicSellerProfileRead]:
         completed_orders = (
             select(Order.farmer_id, func.count().label("completed"))
             .where(Order.status == OrderStatus.COMPLETED)
@@ -76,13 +76,13 @@ class RecommendationService:
             .subquery()
         )
         rows = self.db.execute(
-            select(FarmerProfile.id)
-            .outerjoin(completed_orders, completed_orders.c.farmer_id == FarmerProfile.id)
+            select(SellerProfile.id)
+            .outerjoin(completed_orders, completed_orders.c.farmer_id == SellerProfile.id)
             .where(
-                FarmerProfile.status == FarmerStatus.ACTIVE,
-                FarmerProfile.verification_status == VerificationStatus.APPROVED,
+                SellerProfile.status == FarmerStatus.ACTIVE,
+                SellerProfile.verification_status == VerificationStatus.APPROVED,
             )
-            .order_by(FarmerProfile.rating.desc(), completed_orders.c.completed.desc().nullslast())
+            .order_by(SellerProfile.rating.desc(), completed_orders.c.completed.desc().nullslast())
             .limit(limit)
         ).scalars()
         return [self.farmers.get_public_profile(farmer_id) for farmer_id in rows]

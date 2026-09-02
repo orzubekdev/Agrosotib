@@ -37,7 +37,7 @@ from app.models.driver_session import DriverSession
 from app.models.email_token import EmailToken
 from app.models.escrow import Escrow
 from app.models.experiment import Experiment, ExperimentAssignment, ExperimentVariant
-from app.models.farmer import Farm, FarmerProfile
+from app.models.farmer import Farm, SellerProfile
 from app.models.farmer_daily_metric import FarmerDailyMetric
 from app.models.farmer_document import FarmerDocument
 from app.models.favorite import Favorite
@@ -93,7 +93,7 @@ from app.models.wallet import Wallet, WalletTransaction
 __all__ = [
     "Base",
     "User",
-    "FarmerProfile",
+    "SellerProfile",
     "Farm",
     "BuyerProfile",
     "DriverProfile",

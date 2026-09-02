@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_farmer_profile
-from app.models.farmer import FarmerProfile
+from app.core.dependencies import get_current_seller_profile
+from app.models.farmer import SellerProfile
 from app.schemas.analytics import FarmerAnalyticsRead, FarmerProductAnalyticsItem
 from app.services.analytics_service import AnalyticsService
 
@@ -28,7 +28,7 @@ def _default_range(date_from: date | None, date_to: date | None) -> tuple[date, 
 def overview(
     date_from: date | None = None,
     date_to: date | None = None,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: AnalyticsService = Depends(get_analytics_service),
 ) -> FarmerAnalyticsRead:
     d_from, d_to = _default_range(date_from, date_to)
@@ -39,7 +39,7 @@ def overview(
 def sales(
     date_from: date | None = None,
     date_to: date | None = None,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: AnalyticsService = Depends(get_analytics_service),
 ) -> FarmerAnalyticsRead:
     d_from, d_to = _default_range(date_from, date_to)
@@ -54,7 +54,7 @@ def sales(
 def products(
     date_from: date | None = None,
     date_to: date | None = None,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: AnalyticsService = Depends(get_analytics_service),
 ) -> list[FarmerProductAnalyticsItem]:
     d_from, d_to = _default_range(date_from, date_to)
@@ -67,7 +67,7 @@ def products(
 def orders(
     date_from: date | None = None,
     date_to: date | None = None,
-    farmer: FarmerProfile = Depends(get_current_farmer_profile),
+    farmer: SellerProfile = Depends(get_current_seller_profile),
     service: AnalyticsService = Depends(get_analytics_service),
 ) -> FarmerAnalyticsRead:
     d_from, d_to = _default_range(date_from, date_to)

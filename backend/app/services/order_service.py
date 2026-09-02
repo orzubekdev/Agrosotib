@@ -39,7 +39,7 @@ from app.models.enums import (
     ProductStatus,
     RefundReason,
 )
-from app.models.farmer import FarmerProfile
+from app.models.farmer import SellerProfile
 from app.models.order import Order
 from app.models.order_group import OrderGroup
 from app.repositories.delivery_repository import DeliveryRequestRepository
@@ -223,7 +223,7 @@ class OrderService:
             raise OrderNotFoundError("Order not found")
         return order
 
-    def get_owned_farmer_order(self, farmer: FarmerProfile, order_id: uuid.UUID) -> Order:
+    def get_owned_farmer_order(self, farmer: SellerProfile, order_id: uuid.UUID) -> Order:
         order = self.orders.get_owned_by_farmer(order_id, farmer.id)
         if order is None:
             raise OrderNotFoundError("Order not found")
@@ -288,12 +288,12 @@ class OrderService:
 
     # -- farmer reads -----------------------------------------------------
 
-    def get_farmer_order(self, farmer: FarmerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
+    def get_farmer_order(self, farmer: SellerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
         return _to_farmer_order_read(self.get_owned_farmer_order(farmer, order_id))
 
     def list_farmer_orders(
         self,
-        farmer: FarmerProfile,
+        farmer: SellerProfile,
         *,
         status: OrderStatus | None,
         date_from: date | None,
@@ -445,7 +445,7 @@ class OrderService:
 
     # -- farmer actions -----------------------------------------------------
 
-    def accept_order(self, farmer: FarmerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
+    def accept_order(self, farmer: SellerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
         order = self.get_owned_farmer_order(farmer, order_id)
         self.order_status.transition(
             order, OrderStatus.FARMER_ACCEPTED, changed_by_user_id=farmer.user_id
@@ -461,7 +461,7 @@ class OrderService:
         return _to_farmer_order_read(self.get_owned_farmer_order(farmer, order_id))
 
     def reject_order(
-        self, farmer: FarmerProfile, order_id: uuid.UUID, payload: OrderRejectRequest
+        self, farmer: SellerProfile, order_id: uuid.UUID, payload: OrderRejectRequest
     ) -> FarmerOrderRead:
         order = self.get_owned_farmer_order(farmer, order_id)
         if order.status != OrderStatus.PENDING:
@@ -482,7 +482,7 @@ class OrderService:
         self.db.commit()
         return _to_farmer_order_read(self.get_owned_farmer_order(farmer, order_id))
 
-    def mark_preparing(self, farmer: FarmerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
+    def mark_preparing(self, farmer: SellerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
         order = self.get_owned_farmer_order(farmer, order_id)
         self.order_status.transition(
             order, OrderStatus.PREPARING, changed_by_user_id=farmer.user_id
@@ -491,7 +491,7 @@ class OrderService:
         self.db.commit()
         return _to_farmer_order_read(self.get_owned_farmer_order(farmer, order_id))
 
-    def mark_ready(self, farmer: FarmerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
+    def mark_ready(self, farmer: SellerProfile, order_id: uuid.UUID) -> FarmerOrderRead:
         order = self.get_owned_farmer_order(farmer, order_id)
         self.order_status.transition(
             order, OrderStatus.READY_FOR_PICKUP, changed_by_user_id=farmer.user_id
@@ -543,7 +543,7 @@ class OrderService:
         return _to_farmer_order_read(self.get_owned_farmer_order(farmer, order_id))
 
     def complete_pickup(
-        self, farmer: FarmerProfile, order_id: uuid.UUID, *, pickup_code: str
+        self, farmer: SellerProfile, order_id: uuid.UUID, *, pickup_code: str
     ) -> FarmerOrderRead:
         """Farmer confirms the buyer physically collected the order (spec
         §69-70) — mirrors DeliveryService.complete()'s code-check shape.
